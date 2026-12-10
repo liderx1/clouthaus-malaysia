@@ -407,6 +407,7 @@
   },
   "tour": {
     "night": 1,
+    "day": true,
     "label": {
       "en": "Photo view",
       "zh": "实景视角"
