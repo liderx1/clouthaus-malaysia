@@ -502,7 +502,7 @@
     },
     "tour": {
       "type": "object",
-      "description": "The film tour (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
+      "description": "The photo views (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
       "required": ["label", "note", "start", "scenes"],
       "properties": {
         "night": {
@@ -510,6 +510,10 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Day (0) or night (1) for the 3D frames"
+        },
+        "day": {
+          "type": "boolean",
+          "description": "A second set of media for the map's day mode: <scene>-<fmt>-day.webp and <from>-<to>-<fmt>-day.mp4 beside the others"
         },
         "label": {
           "type": "object",
