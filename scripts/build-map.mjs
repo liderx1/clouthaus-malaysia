@@ -95,6 +95,7 @@ const tour = {
             label: t.label,
             note: t.note,
             start: t.start,
+            intro: t.intro,
             day: t.day,
             clips: t.clips.map((/** @type {{from: string, to: string}} */ c) => ({ from: c.from, to: c.to })),
             scenes: t.scenes.map((/** @type {any} */ s) => ({
@@ -103,6 +104,8 @@ const tour = {
               titleDay: s.titleDay,
               store: s.store,
               hideMain: s.hideMain,
+              card: s.card,
+              turn: s.turn && { mode: s.turn.mode, deg: s.turn.deg },
               ...(s.hideMain
                 ? {}
                 : Object.fromEntries(
@@ -115,6 +118,8 @@ const tour = {
                 label: p.label,
                 side: p.side,
                 at: p.at,
+                floor: p.floor,
+                card: p.card,
               })),
             })),
           };

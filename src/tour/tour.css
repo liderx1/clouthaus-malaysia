@@ -1,13 +1,15 @@
-/* Photo views (src/tour/tour.js): a photograph laid over the 3D canvas, under the map's labels and panels. It fades
-   in when the camera is where the photograph was taken and out as soon as the visitor moves. */
+/* The photoreal tour (src/tour/tour.js): the page a visitor lands on, over the resting 3D map. Only the site's header
+   (name, light, sound, language) stays above it. */
 .film {
   position: fixed;
   inset: 0;
+  z-index: 9;
   overflow: hidden;
   container-type: size;
-  pointer-events: none;
+  background: #0d1b2a;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition:
     opacity 0.6s ease,
     visibility 0s 0.6s;
@@ -18,16 +20,13 @@
 .film.is-on {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transition: opacity 0.8s ease;
 }
-/* inside the building there is no live 3D to hand over to: the photograph takes the touches, the map's labels go */
-.film.is-room,
-.film.is-flying {
-  pointer-events: auto;
+body.film-on .top {
+  z-index: 10;
 }
-body.film-on .lbl.film-under,
-body.film-room #labels,
-body.film-on .lbl--mall {
+body.film-on #labels {
   visibility: hidden;
 }
 
@@ -39,6 +38,13 @@ body.film-on .lbl--mall {
   width: max(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.film.is-dragging .film-frame {
+  cursor: grabbing;
 }
 .film-frame[data-fmt='tall'] {
   width: max(100cqw, 100cqh * 9 / 16);
@@ -46,6 +52,7 @@ body.film-on .lbl--mall {
 }
 .film-still,
 .film-clip,
+.film-turn,
 .film-spots {
   position: absolute;
   inset: 0;
@@ -53,6 +60,23 @@ body.film-on .lbl--mall {
   height: 100%;
   display: block;
   object-fit: cover;
+  -webkit-user-drag: none;
+}
+/* the turn: a frame of the photoreal clip over the photograph while the view is turned */
+.film-turn {
+  visibility: hidden;
+}
+.film.is-turned .film-turn {
+  visibility: visible;
+}
+.film.is-turned .film-spots,
+.film.is-turned .film-tags {
+  opacity: 0;
+  pointer-events: none;
+}
+.film-spots,
+.film-tags {
+  transition: opacity 0.3s;
 }
 .film-next {
   opacity: 0;
@@ -179,7 +203,7 @@ body.film-on .lbl--mall {
   }
 }
 
-/* the caption: what the view is, the impression note, and Back inside the building */
+/* the caption: what the view is, the impression note, how to turn it, and Back */
 .film-cap {
   position: absolute;
   left: max(20px, env(safe-area-inset-left));
@@ -188,7 +212,7 @@ body.film-on .lbl--mall {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  max-width: min(380px, calc(100vw - 130px));
+  max-width: min(420px, calc(100vw - 40px));
   pointer-events: none;
   transition: opacity 0.4s;
 }
@@ -197,33 +221,64 @@ body.film-on .lbl--mall {
 }
 .film-title {
   margin: 0;
-  font-size: clamp(16px, 1.8vw, 22px);
+  font-size: clamp(20px, 2.4vw, 30px);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-wrap: balance;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
 }
-.film-live {
+.film-note {
   margin: 0;
-  font-size: 12px;
-  color: rgba(245, 239, 228, 0.85);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: rgba(245, 239, 228, 0.75);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
-.film-live:empty {
+.film-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(245, 239, 228, 0.9);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.film-hint[hidden] {
   display: none;
+}
+/* a hand that sways: the picture turns */
+.film-hint i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0 3px, transparent 3.5px);
+  animation: film-sway 2.4s ease-in-out infinite;
+}
+@keyframes film-sway {
+  0%,
+  100% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
 }
 .film-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 44px;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: rgba(13, 27, 42, 0.55);
+  background: rgba(13, 27, 42, 0.6);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: inherit;
@@ -241,57 +296,13 @@ body.film-on .lbl--mall {
   margin-top: -2px;
 }
 .film-btn:hover,
+.film-floor:hover,
 .film-choice:hover {
   background: rgba(230, 207, 161, 0.28);
-}
-.film-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.film-choices:empty {
-  display: none;
-}
-.film-choice[hidden] {
-  display: none;
-}
-.film-choice {
-  flex: none;
-  max-width: 100%;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(13, 27, 42, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.film-choice.is-lit,
-.film-choice--open {
-  background: var(--champagne, #e6cfa1);
-  color: #1a130b;
-}
-.film-choice--open.is-lit {
-  background: var(--champagne-hi, #f4e6c6);
 }
 .film :focus-visible {
   outline: 2px solid var(--champagne-hi, #f4e6c6);
   outline-offset: 2px;
-}
-.film-note {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: rgba(245, 239, 228, 0.72);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 .film .sr {
   position: absolute;
@@ -302,19 +313,241 @@ body.film-on .lbl--mall {
   white-space: nowrap;
 }
 
+/* the floors: like the buttons of a lift, highest first */
+.film-floors {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(280px, 30vw);
+}
+.film-floors > p {
+  margin: 0 0 2px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 228, 0.75);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.film-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.film-floor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(230, 207, 161, 0.22);
+  border-radius: 14px;
+  background: rgba(13, 27, 42, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.film-floor b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(230, 207, 161, 0.16);
+  color: var(--champagne, #e6cfa1);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.film-floor.is-lit,
+.film-floor.is-here {
+  border-color: var(--champagne, #e6cfa1);
+}
+.film-floor.is-here b {
+  background: var(--champagne, #e6cfa1);
+  color: #1a130b;
+}
+
+/* the card: what is on the floor, in the site's own words */
+.film-card {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 56px);
+  width: min(380px, calc(100vw - 40px));
+  padding: 18px 20px 20px;
+  border: 1px solid rgba(230, 207, 161, 0.22);
+  border-radius: 18px;
+  background: rgba(13, 27, 42, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: film-up 0.45s ease both;
+}
+.film-card[hidden] {
+  display: none;
+}
+@keyframes film-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.film-card-x {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.film-card-sub {
+  margin: 0 40px 6px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--champagne, #e6cfa1);
+}
+.film-card-title {
+  margin: 0 30px 8px 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.film-card-desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(245, 239, 228, 0.86);
+}
+.film-choice {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--champagne, #e6cfa1);
+  color: #1a130b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.film-choice[hidden] {
+  display: none;
+}
+.film-room .film-card-x,
+.film.is-room .film-card-x {
+  display: none;
+}
+
+/* the live 3D map, for the way there */
+.film-map {
+  position: absolute;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+.film-map i {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) scale(0.9);
+}
+
+/* phones held upright: the floors along the bottom, the card above them, the map button under the header */
+@container (max-aspect-ratio: 1/1) {
+  .film-floors {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: none;
+    width: auto;
+  }
+  .film-floors > p {
+    display: none;
+  }
+  .film-list {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .film-floor {
+    flex: none;
+    max-width: 200px;
+    min-height: 48px;
+    font-size: 12px;
+  }
+  .film-floor b {
+    min-width: 36px;
+    height: 36px;
+  }
+  .film-card {
+    left: 12px;
+    width: auto;
+    right: 12px;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
+  }
+  .film-map {
+    left: auto;
+    right: 12px;
+    bottom: auto;
+    top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+    padding: 0;
+    width: 44px;
+  }
+  .film-map span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .film-cap {
+    left: 16px;
+    max-width: calc(100vw - 84px);
+  }
+  .film-title {
+    font-size: 20px;
+  }
+}
+
 /* while a clip plays the picture has the screen: only the note stays */
 .film.is-flying .film-spots,
 .film.is-flying .film-tags,
-.film.is-flying .film-choices,
 .film.is-flying .film-title,
-.film.is-flying .film-live,
-.film.is-flying .film-back {
+.film.is-flying .film-hint,
+.film.is-flying .film-back,
+.film.is-flying .film-card {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
 }
+.film.is-flying .film-floors {
+  pointer-events: none;
+}
 
-/* the way back to a photograph, first in the Explore row of the map */
+/* the way back to the tour, first in the Explore row of the map */
 .film-entry i {
   width: 12px;
   height: 9px;
@@ -328,7 +561,9 @@ body.film-on .lbl--mall {
     animation: none;
     stroke-dashoffset: 0;
   }
-  .film-tag {
+  .film-tag,
+  .film-card,
+  .film-hint i {
     animation: none;
   }
   .film-next {

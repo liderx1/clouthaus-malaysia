@@ -1,15 +1,18 @@
-# Photo views
+# The photoreal tour
 
-The 3D map wears photographs. Each one is taken from the 3D model at a fixed camera, so the map puts its own camera
-exactly there and shows the picture over the 3D. The map's labels stay on top and line up with it. A drag, a zoom or
-any flight hands the view back to the live 3D from the same spot. The visitor picks one thing on each photograph:
-its outline comes from the 3D model, so it sits on the right part of the picture. The pick plays a short clip to the
-next view, or opens that home type or facility on the 3D map. Views inside the building are photographs only, with
-Back. The method follows Omnya Lab's "3D AI Mastery" guide:
-the 3D model in real metres fixes every camera and every outline, and AI only adds materials and light.
+The page a visitor lands on is a photoreal tour of the building, made from its 3D model, following Omnya Lab's
+"3D AI Mastery" method (and their house-tour reel): the 3D model in real metres fixes every camera, every move and
+every outline, and AI only adds materials and light. The grey model is never what the visitor sees.
+
+- It opens above the city and flies in to the building.
+- A drag turns the view: round the building outside, round the room inside. The turn is a photoreal clip made from
+  an even 3D camera turn, cut into frames that the hand scrubs through.
+- Floors are picked on the photograph (their outlines come from the 3D model) or from the floor list. A pick plays
+  the clip into that floor; a card tells what is there in the site's own words.
+- _Map & directions_ hands over to the live 3D map at the same view; the map's Explore row has the way back.
 
 Every picture is an artist's impression and is labelled that way on screen (`tour.note`, 示意). None of it shows
-real interiors or finished works.
+real interiors or finished works. The cards only repeat facts from the site's content (`seed/content/features.json`).
 
 ## What is where
 
@@ -23,6 +26,7 @@ real interiors or finished works.
 | Capture script                | `scripts/tour/capture.mjs`, outline tracing in `scripts/tour/outline.mjs`           |
 | Reel for social posts         | `scripts/tour/reel.mjs` → `.capture/reel-<wide\|tall>-<lang>.mp4`                   |
 | Media                         | `public/tour/<scene>-<wide\|tall>.webp`, `public/tour/<from>-<to>-<wide\|tall>.mp4` |
+| Turn frames                   | `public/tour/<scene>-turn-<wide\|tall>-<0..3>.webp` (48 frames, 12 to a sheet)      |
 
 `wide` is 16:9 for screens held sideways, `tall` is 9:16 for phones. The player picks one by the screen's shape.
 
@@ -99,29 +103,55 @@ ffmpeg -i raw.mp4 -loop 1 -t 4 -i tower-wide.webp -loop 1 -t 4 -i pool-wide.webp
   -t 4 -c:v libx264 -crf 23 -movflags +faststart tower-pool-wide.mp4
 ```
 
-### 4. In the site
+### 4. The turns
 
-The site opens on the first view's photograph, over the 3D map at the same camera (not with `?test`, and not when the
-address asks for something, such as `#store=…`). The camera's field of view is set so the picture and the 3D line up
-on any screen shape (`coverFov` in `src/map/core/tour.js`); it eases back to the map's own after the photograph goes.
-The map gives the photo views its camera as `window.__map` (`src/map/main.js`).
+A scene with `turn` (`{ "mode": "orbit" | "look", "deg": … }`) can be turned by hand. The capture script films an
+even camera turn from the scene's camera: round the building's target (`orbit`) or round where the camera stands
+(`look`), `deg` degrees (negative is clockwise seen from above):
 
-- A drag, a zoom, a tap on a home type or Reset view: the photograph fades and the 3D carries on from that view.
-- _Photo view_, first in the Explore row: flies the 3D camera to the nearest outside view, then shows its photograph.
+```bash
+node scripts/tour/capture.mjs --turns --size=640x360   # → .capture/previs/<scene>-turn-wide.mp4
+node scripts/tour/capture.mjs --turns --size=360x640   # → .capture/previs/<scene>-turn-tall.mp4
+```
+
+A small size is enough: the video model only takes the move from it. Then one clip per turn, with the scene's
+photograph as the first frame and the previsualization as the motion guide:
+
+> The input video is only a 3D previsualization: use it as the guide for the camera move and never copy its look.
+> The first frame is @image1. The camera orbits slowly and evenly around [the building] … exactly as in the
+> previsualization. Keep every building exactly as in the image, photoreal, one smooth constant-speed orbit, no cuts,
+> no warping, no new objects, no people, no text.
+
+Cut it into 48 frames (every other frame) on four sheets of 4 × 3, each frame 640 × 360 (360 × 640 upright), with the
+photograph blended into the first four frames so that frame 0 is exactly the photograph, saved as
+`public/tour/<scene>-turn-<fmt>-<0..3>.webp`. Any image tool will do; the frames are read from the sheet's own size.
+
+Make the day set the same way from the day photograph (`<scene>-turn-<fmt>-day-<k>.webp`) when `tour.day` is on.
+
+### 5. In the site
+
+The site opens on `tour.intro` (above the city) and flies in to `tour.start` by itself, unless the visitor touches it
+first (not with `?test`, and not when the address asks for something, such as `#store=…`). The tour covers the page;
+only the site's header (name, day / night, sound, language) stays above it. The 3D map rests underneath: its
+animation frames are held until _Map & directions_ is pressed. The map gives the tour its camera as `window.__map`
+(`src/map/main.js`), so it opens on the view the tour was on (`coverFov` matches the picture's field of view).
+
+- A drag sideways turns the view (`scrub` in `src/map/core/tour.js`; the arrow keys too). Turned, the outlines and
+  labels step aside; any pick first turns back, then plays its clip.
+- The floor list (`spots` of the start scene, with `floor`) is always at hand: highest first, along the bottom on a
+  phone held upright. On a phone the labels on the picture show the floor only.
+- A pick with `to` plays the clip there; one with `card` shows the card (and `store` adds a button to the same
+  entry on the 3D map). A room's own `card` shows when it is reached.
 - `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording (it stops
   on the last one with `data-done` set on `.film`).
-- By day the day pictures are shown when `tour.day` is `true` (`<scene>-<fmt>-day.webp`,
-  `<from>-<to>-<fmt>-day.mp4`); otherwise the dusk set is used both day and night. A scene's `titleDay` replaces its
-  title over the day picture (for a title that names the hour, such as "at dusk").
-- The picks are placed beside their spot, flipped to the other side, or shrunk to a dot when they would run off the
-  screen or under the header, the panel or the caption; a dot's pick shows as a button instead. A map label under a
-  pick is hidden while the photograph is up.
+- By day the day pictures are shown when `tour.day` is `true`; otherwise the dusk set is used both day and night. A
+  scene's `titleDay` replaces its title over the day picture.
 
-The map rests while a photograph covers it: its animation frames are held until the visitor does something. A
-browser script that waits on a photograph must poll on a timer (`polling: 100` in Puppeteer), not on animation
-frames. With reduced motion, clips are replaced by cross-fades. If a clip has not loaded, the photograph takes over.
+A browser script that waits on the tour must poll on a timer (`polling: 100` in Puppeteer), not on animation frames.
+With reduced motion, clips are replaced by cross-fades. If a clip has not loaded, the photograph takes over; if a
+turn's frames have not loaded, the photograph stays.
 
-### 5. A video for social posts
+### 6. A video for social posts
 
 ```bash
 node scripts/tour/reel.mjs               # 9:16 → .capture/reel-tall-en.mp4
@@ -137,6 +167,7 @@ are what visitors see. The note stays on during the clips. It needs the site run
 
 - `npm test`: the tour logic, and that the config hangs together (every pick leads somewhere, every scene can be
   reached, every pick has an outline in both formats).
-- `node tests/e2e/sweep.mjs --local-map`, and with `--phone`: opens `#view` and checks that every pick is on the
-  screen and at least 44 px tall. It plays a clip to the next view and one into a room, checks Back, that the map
-  rests under a photograph, and that a drag hands the view back to the live 3D.
+- `node tests/e2e/sweep.mjs --local-map`, and with `--phone`: opens `#view` and checks the impression note, the title,
+  that the floors and buttons are at least 44 px, that a drag turns the view without leaving the tour, that the
+  floor list leads into a room with its card and Back out, that the map rests under the tour, and that
+  _Map & directions_ starts the live 3D map with a way back.

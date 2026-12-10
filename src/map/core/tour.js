@@ -1,6 +1,7 @@
-// The film tour's pure logic (src/tour): which picture format fits the screen, how to get from one scene to another
+// The photoreal tour's pure logic (src/tour): which picture format fits the screen, how to get from one scene to another
 // through the clips that exist, the order of the automatic tour, and where a spot's outline and label sit on the
-// picture. Scenes and clips come from site.config.json (`tour`); outlines from src/tour/spots.json.
+// picture, and how a drag runs through a turn's frames. Scenes and clips come from site.config.json (`tour`); outlines
+// from src/tour/spots.json.
 
 /** @typedef {{ from: string, to: string }} Clip */
 /** @typedef {[number, number][]} Poly  corners as fractions of the picture, x to the right, y down */
@@ -137,4 +138,29 @@ export function coverFov(fov, pic, screen) {
   if (screen <= pic) return fov;
   const r = Math.PI / 180;
   return (2 * Math.atan((Math.tan((fov * r) / 2) * pic) / screen)) / r;
+}
+
+/** a turn is cut into this many frames, laid out on sheets of `PER` frames, `COLS` across */
+export const TURN = { frames: 48, per: 12, cols: 4 };
+
+/**
+ * Where a turn's frame sits: which sheet, and its column and row on it.
+ * @param {number} i frame, 0 = the photograph
+ * @returns {{ sheet: number, col: number, row: number }}
+ */
+export function cell(i) {
+  const k = i % TURN.per;
+  return { sheet: Math.floor(i / TURN.per), col: k % TURN.cols, row: Math.floor(k / TURN.cols) };
+}
+
+/**
+ * The frame a drag lands on: a drag across the whole picture runs the whole turn, the way it turns (`dir`, +1 or
+ * −1) being the way the hand moves; it stops at both ends.
+ * @param {number} from frame when the drag began @param {number} dx pixels moved @param {number} width of the picture
+ * @param {number} [dir]
+ * @returns {number}
+ */
+export function scrub(from, dx, width, dir = 1) {
+  const f = from + (dir * dx * (TURN.frames - 1)) / Math.max(1, width);
+  return Math.max(0, Math.min(TURN.frames - 1, Math.round(f)));
 }

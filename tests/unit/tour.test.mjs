@@ -1,9 +1,10 @@
-// The photo views' logic (src/map/core/tour.js) and their data in site.config.json / src/tour/spots.json.
+// The photoreal tour's logic (src/map/core/tour.js) and its data in site.config.json / src/tour/spots.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   anchor,
+  cell,
   clipName,
   formatFor,
   links,
@@ -12,6 +13,8 @@ import {
   readView,
   reel,
   route,
+  scrub,
+  TURN,
 } from '../../src/map/core/tour.js';
 
 const CLIPS = [
@@ -126,7 +129,7 @@ test('every spot has an outline on both picture formats', { skip: !TOUR }, () =>
       }
 });
 
-test('every photograph and clip the views can ask for is in public/tour', { skip: !TOUR }, () => {
+test('every photograph, clip and turn the tour can ask for is in public/tour', { skip: !TOUR }, () => {
   // dusk always; the day set too once tour.day is on (src/tour/tour.js picks by the map's light)
   const sets = TOUR.day ? ['', '-day'] : [''];
   const missing = [];
@@ -135,6 +138,12 @@ test('every photograph and clip the views can ask for is in public/tour', { skip
       for (const s of TOUR.scenes) {
         const f = `public/tour/${s.id}-${fmt}${set}.webp`;
         if (!fs.existsSync(f)) missing.push(f);
+        // a view that turns: its frames, on sheets
+        if (s.turn)
+          for (let k = 0; k < TURN.frames / TURN.per; k++) {
+            const g = `public/tour/${s.id}-turn-${fmt}${set}-${k}.webp`;
+            if (!fs.existsSync(g)) missing.push(g);
+          }
       }
       for (const c of TOUR.clips)
         for (const [a, b] of [
@@ -146,4 +155,23 @@ test('every photograph and clip the views can ask for is in public/tour', { skip
         }
     }
   assert.deepEqual(missing, []);
+});
+
+test('a turn frame is found on its sheet', () => {
+  assert.deepEqual(cell(0), { sheet: 0, col: 0, row: 0 });
+  assert.deepEqual(cell(5), { sheet: 0, col: 1, row: 1 });
+  assert.deepEqual(cell(TURN.per), { sheet: 1, col: 0, row: 0 });
+  assert.deepEqual(cell(TURN.frames - 1), {
+    sheet: TURN.frames / TURN.per - 1,
+    col: TURN.cols - 1,
+    row: TURN.per / TURN.cols - 1,
+  });
+});
+
+test('a drag across the picture runs the whole turn, and stops at its ends', () => {
+  assert.equal(scrub(0, 1000, 1000), TURN.frames - 1);
+  assert.equal(scrub(0, -50, 1000), 0);
+  assert.equal(scrub(TURN.frames - 1, 500, 1000), TURN.frames - 1);
+  assert.equal(scrub(0, 500, 1000, -1), 0);
+  assert.equal(scrub(TURN.frames - 1, 500, 1000, -1), Math.round((TURN.frames - 1) / 2));
 });

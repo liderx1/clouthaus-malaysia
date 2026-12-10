@@ -429,13 +429,17 @@
         },
         "windows": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "maxItems": 3,
           "description": "Lit windows at night: [most, some, a few]"
         },
         "skyline": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "maxItems": 2,
           "description": "Light along the top of some towers over 60 m at night (needs nightBody)"
         },
@@ -444,7 +448,12 @@
           "description": "Facade colours by building kind (house, tall, glass, shop, industrial, finned, resi): [walls[], roofs[]]",
           "additionalProperties": {
             "type": "array",
-            "items": { "type": "array", "items": { "type": "string" } },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "minItems": 2,
             "maxItems": 2
           }
@@ -792,7 +801,90 @@
                       "minimum": 0,
                       "maximum": 1,
                       "description": "Label height down the outline (0 top, 1 bottom)"
+                    },
+                    "floor": {
+                      "type": "string",
+                      "description": "The floor the pick is on, as written in the floor list (e.g. 63A)"
+                    },
+                    "card": {
+                      "type": "object",
+                      "description": "What is on a floor, shown on a card: the site's own facts (no made-up details)",
+                      "required": ["title"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "subtitle": {
+                          "type": "object",
+                          "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "title": {
+                          "type": "object",
+                          "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "desc": {
+                          "type": "object",
+                          "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
+                  }
+                }
+              },
+              "card": {
+                "type": "object",
+                "description": "What is on a floor, shown on a card: the site's own facts (no made-up details)",
+                "required": ["title"],
+                "additionalProperties": false,
+                "properties": {
+                  "subtitle": {
+                    "type": "object",
+                    "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "title": {
+                    "type": "object",
+                    "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "desc": {
+                    "type": "object",
+                    "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "turn": {
+                "type": "object",
+                "description": "A drag turns this view: a photoreal clip made from an even 3D camera turn round the building (orbit) or round where the camera stands (look), cut into frames (<scene>-turn-<fmt>-<sheet>.webp)",
+                "required": ["deg"],
+                "additionalProperties": false,
+                "properties": {
+                  "mode": {
+                    "enum": ["orbit", "look"]
+                  },
+                  "deg": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "description": "How far it turns, in degrees (negative: clockwise seen from above)"
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 1
                   }
                 }
               }
@@ -819,6 +911,10 @@
               }
             }
           }
+        },
+        "intro": {
+          "type": "string",
+          "description": "A scene shown first, from which the tour flies in to `start` by itself"
         }
       }
     }

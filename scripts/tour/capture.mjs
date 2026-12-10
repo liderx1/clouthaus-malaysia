@@ -7,6 +7,7 @@
 //   node scripts/tour/capture.mjs            # every scene: 16:9 (wide) and 9:16 (tall) → .capture/frames
 //   node scripts/tour/capture.mjs --only=tower,pool --size=960x540        # a quick look at some scenes
 //   node scripts/tour/capture.mjs --clips    # the camera moves between scenes too → .capture/previs (needs ffmpeg)
+//   node scripts/tour/capture.mjs --turns    # each scene's `turn` (orbit or look round) → .capture/previs/<scene>-turn-<fmt>.mp4
 //   node scripts/tour/capture.mjs --shots=file.json                       # try cameras without touching the config
 //   node scripts/tour/capture.mjs --spots    # only the outlines of the picks (src/tour/spots.json), no frames
 //
@@ -169,6 +170,45 @@ try {
           '-crf',
           '18',
           mp4,
+        ]);
+        console.log(`previs ${mp4}`);
+      }
+    // the turns: from a scene's camera, round the building (`orbit`) or round where the camera stands (`look`), at an
+    // even speed, so that a drag across the screen can scrub through the photoreal clip made from it
+    if (args.includes('--turns'))
+      for (const s of TOUR.scenes) {
+        if (!s.turn || (only && !only.includes(s.id))) continue;
+        const A = shotOf(s, f.k);
+        const n = Math.round((s.turn.seconds ?? 4) * FPS);
+        const dir = path.join(OUT, 'previs', `${s.id}-turn-${f.k}`);
+        fs.rmSync(dir, { recursive: true, force: true });
+        fs.mkdirSync(dir, { recursive: true });
+        const [pa, ta] = await page.evaluate((x) => {
+          const cap = /** @type {any} */ (window).__cap;
+          const w = (/** @type {any} */ q) => (Array.isArray(q) ? q : q.on ? cap.local(q.on) : q.at);
+          return [w(x.p), w(x.t)];
+        }, A);
+        await page.evaluate((x) => /** @type {any} */ (window).__cap.shot(x), { ...A, p: pa, t: ta });
+        await new Promise((r) => setTimeout(r, 1500));
+        const orbit = s.turn.mode !== 'look';
+        for (let i = 0; i <= n; i++) {
+          const a = ((s.turn.deg * i) / n) * (Math.PI / 180);
+          // the point that moves turns round the one that stays, about the vertical
+          const [c, m] = orbit ? [ta, pa] : [pa, ta];
+          const dx = m[0] - c[0],
+            dy = m[1] - c[1];
+          const q = [c[0] + dx * Math.cos(a) - dy * Math.sin(a), c[1] + dx * Math.sin(a) + dy * Math.cos(a), m[2]];
+          await page.evaluate((x) => /** @type {any} */ (window).__cap.move(x, 2), {
+            p: orbit ? q : pa,
+            t: orbit ? ta : q,
+            fov: A.fov ?? 42,
+          });
+          await still(path.join(dir, `${String(i).padStart(4, '0')}.png`));
+        }
+        const mp4 = path.join(OUT, 'previs', `${s.id}-turn-${f.k}.mp4`);
+        execFileSync('ffmpeg', [
+          ...['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%04d.png')],
+          ...['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', mp4],
         ]);
         console.log(`previs ${mp4}`);
       }
