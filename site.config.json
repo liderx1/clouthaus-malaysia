@@ -368,8 +368,8 @@
     }
   },
   "look": {
-    "horizonDay": "#BDD3E3",
-    "fogDay": "#C3D5E0",
+    "horizonDay": "#93BCE0",
+    "fogDay": "#A7C6E0",
     "horizonNight": "#1B263B",
     "fogNight": "#0D1B2A",
     "skyNight": "#415A77",

@@ -189,6 +189,17 @@ The map follows the time in Kuala Lumpur: day from 6am, night from 6pm (checked 
 *Day / night* keeps their choice for the rest of the visit. By day the city around the mall is faded a little
 (softer colours, lighter; `CALM_DAY` in `src/map/loop.js`) so the mall stands out; the mall itself is never faded.
 
+### Tower facades (`map/tex/fac_*.webp`)
+
+The city's towers wear photo facades instead of drawn windows: `fac_office` (granite and ribbon windows),
+`fac_glass` (blue curtain wall) and `fac_resi` (homes with balconies). Each is a 1024 px tile of 8 floors by 8 bays
+(3.4 m each), tinted in the shader by the building's palette colour (`look.palette`), so one tile serves every
+building of its kind. They were made with an image model from a frame of this map (artist's impression, not
+photographs of real buildings): a flat, front-on, evenly lit, seamless facade was asked for, then the file was cut to
+a square and its alpha set to the glass (pixels darker than a chosen brightness percentile), which the shader uses
+for reflections. The main tower and lit landmarks keep their own shaders. The ground reaches 5,600 m, past where the
+fog is solid, so its edge never shows against the sky.
+
 ### Hide panels
 
 The round button in the bottom-right corner (or the H key) hides the top bar, the bottom panel, the compass, the

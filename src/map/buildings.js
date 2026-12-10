@@ -272,6 +272,8 @@ const NIGHT_CITY = LK.nightBody
         : ''
     });`
   : '';
+// photo facades of the city's towers (map/tex/fac_*.webp, made with an image model, alpha = glass): office, glass, homes
+const [uF0, uF1, uF2] = ['fac_office', 'fac_glass', 'fac_resi'].map((n) => ({ value: tex(n, 1, true, 'webp') }));
 const TW = {
   fh: f1(TWC.floorHeight ?? 3.6),
   podium: f1(TWC.podium ?? 0),
@@ -293,7 +295,7 @@ const TW = {
 export function windowShader(mat, mall = false) {
   const lit = mall === 'lit';
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNight: U.uNight, uTime: U.uTime, uDim: U.uDim, uCalm: U.uCalm });
+    Object.assign(sh.uniforms, { uNight: U.uNight, uTime: U.uTime, uDim: U.uDim, uCalm: U.uCalm, uF0, uF1, uF2 });
     sh.vertexShader =
       'attribute vec2 aWall; attribute vec3 aInfo; varying vec2 vWall; varying vec3 vInfo; varying float vWN; varying vec3 vWP; varying vec3 vNrm;\n' +
       sh.vertexShader.replace(
@@ -301,13 +303,13 @@ export function windowShader(mat, mall = false) {
         '#include <begin_vertex>\n vWall = aWall; vInfo = aInfo; vWN = normal.y; vWP = position; vNrm = normal;',
       );
     sh.fragmentShader =
-      `uniform float uNight; uniform float uTime; uniform float uDim; uniform float uCalm; varying vec2 vWall; varying vec3 vInfo; varying float vWN; varying vec3 vWP; varying vec3 vNrm;
+      `uniform float uNight; uniform float uTime; uniform float uDim; uniform float uCalm; uniform sampler2D uF0, uF1, uF2; varying vec2 vWall; varying vec3 vInfo; varying float vWN; varying vec3 vWP; varying vec3 vNrm;
       float h31(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }\n` +
       sh.fragmentShader
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-        float kind = vInfo.z; float sp = kind < 0.5 ? 3.2 : kind < 1.5 ? 3.6 : 2.6; float fl = kind < 0.5 ? 3.0 : 3.4;
+        vec3 bc = diffuseColor.rgb; float kind = vInfo.z; float sp = kind < 0.5 ? 3.2 : kind < 1.5 ? 3.6 : 3.4; float fl = kind < 0.5 ? 3.0 : 3.4;
         float fu = fract(vWall.x / sp), fv = fract(vWall.y / fl);
         float wall = step(abs(vWN), 0.5) * step(0.0, vWall.y);
         float win = wall * step(0.2, fu) * step(fu, 0.8) * step(0.3, fv) * step(fv, 0.86) * step(1.4, vWall.y) * step(vWall.y, vInfo.x - 0.7);
@@ -329,11 +331,11 @@ export function windowShader(mat, mall = false) {
           diffuseColor.rgb = mix(vec3(0.09, 0.13, 0.21), vec3(0.92, 0.93, 0.94), white);
           win = (1.0 - white) * step(1.0, vWall.y);
         }
-        if (kind > 4.5 && kind < 5.5 && wall > 0.5) {                 // residential tower: balcony slabs, glass, recessed cores
-          float slab = step(fract(vWall.y / 3.2), 0.24); float rec = step(0.86, fract(vWall.x / 13.0)); float fin = step(fract(vWall.x / 6.5), 0.12);
-          float g = step(0.08, fract(vWall.x / 3.25)) * step(fract(vWall.x / 3.25), 0.9) * step(0.2, fract(vWall.y / 3.2));
-          diffuseColor.rgb = mix(mix(vec3(0.86, 0.87, 0.88), vec3(0.42, 0.50, 0.56), g), vec3(0.97), max(slab, fin));
-          diffuseColor.rgb *= 1.0 - rec * 0.35; win = g * (1.0 - max(slab, fin)) * step(4.0, vWall.y);
+        if (wall > 0.5 && kind > 1.5 && kind < 5.5 && abs(kind - 4.0) > 0.5) { // towers: photo facades (8 floors x 8 bays of 3.4 m), alpha = glass
+          vec2 q = vec2(vWall.x + floor(vInfo.y * 8.0) * 3.4, vWall.y) / 27.2;
+          vec4 f = kind < 2.5 ? texture2D(uF0, q) : kind < 3.5 ? texture2D(uF1, q) : texture2D(uF2, q);
+          diffuseColor.rgb = f.rgb * mix(vec3(1.0), bc * 1.35, 0.75);    // tinted by the building's palette colour
+          win = f.a * step(1.0, vWall.y) * 0.6;
         }
         float bandGlow = 0.0, litGlow = 0.0, wash = 0.0;
         if (kind > 7.5 && wall > 0.5) {                               // lit landmark: polished stainless steel, white light strips

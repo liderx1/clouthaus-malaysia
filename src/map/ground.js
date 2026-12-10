@@ -6,8 +6,9 @@ import { U, dimmable, scene } from './stage.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ---------- ground & land use ---------- */
-const groundMat = dimmable(new THREE.MeshStandardMaterial({ color: 0xb9b7ae, roughness: 0.95 }), 'ground');
-export const ground = new THREE.Mesh(new THREE.CircleGeometry(3200, 96), groundMat);
+const groundMat = dimmable(new THREE.MeshStandardMaterial({ color: 0x8f938b, roughness: 0.95 }), 'ground');
+// out to where the fog is solid (stage.js fog far 5200), so its edge never shows against the sky
+export const ground = new THREE.Mesh(new THREE.CircleGeometry(5600, 96), groundMat);
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
