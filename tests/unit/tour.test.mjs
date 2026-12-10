@@ -1,0 +1,106 @@
+// The film tour's logic (src/map/core/tour.js) and its data in site.config.json / src/tour/spots.json.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { anchor, clipName, formatFor, links, points, readFilm, reel, route } from '../../src/map/core/tour.js';
+
+const CLIPS = [
+  { from: 'skyline', to: 'tower' },
+  { from: 'tower', to: 'lounge' },
+  { from: 'tower', to: 'pool' },
+];
+
+test('landscape screens get the wide pictures, portrait screens the tall ones', () => {
+  assert.equal(formatFor(1920, 1080), 'wide');
+  assert.equal(formatFor(390, 844), 'tall');
+  assert.equal(formatFor(800, 800), 'wide');
+});
+
+test('a clip plays both ways', () => {
+  const l = links(CLIPS);
+  assert.deepEqual(l.get('tower'), ['skyline', 'lounge', 'pool']);
+  assert.deepEqual(l.get('pool'), ['tower']);
+});
+
+test('going between scenes passes through the fewest clips', () => {
+  assert.deepEqual(route(CLIPS, 'skyline', 'tower'), ['skyline', 'tower']);
+  assert.deepEqual(route(CLIPS, 'pool', 'skyline'), ['pool', 'tower', 'skyline']);
+  assert.deepEqual(route(CLIPS, 'lounge', 'pool'), ['lounge', 'tower', 'pool']);
+  assert.deepEqual(route(CLIPS, 'pool', 'pool'), ['pool']);
+  assert.equal(route(CLIPS, 'pool', 'nowhere'), null);
+});
+
+test('the automatic tour sees every scene and stops at the last one', () => {
+  assert.deepEqual(reel(CLIPS, 'skyline'), ['skyline', 'tower', 'lounge', 'tower', 'pool']);
+  assert.deepEqual(reel([], 'skyline'), ['skyline']);
+  // every step of the automatic tour is a clip that exists
+  const r = reel(CLIPS, 'skyline');
+  for (let i = 1; i < r.length; i++)
+    assert.ok(
+      links(CLIPS)
+        .get(r[i - 1])
+        ?.includes(r[i]),
+    );
+});
+
+test('clip names, outlines and label positions', () => {
+  assert.equal(clipName('tower', 'pool', 'tall'), 'tower-pool-tall');
+  assert.equal(
+    points(
+      [
+        [0.5, 0.25],
+        [1, 1],
+      ],
+      1920,
+      1080,
+    ),
+    '960,270 1920,1080',
+  );
+  const box = /** @type {[number, number][]} */ ([
+    [0.4, 0.2],
+    [0.6, 0.2],
+    [0.6, 0.8],
+    [0.4, 0.8],
+  ]);
+  assert.deepEqual(anchor(box), [0.6, 0.5]);
+  const [x, y] = anchor(box, 'left', 0.25);
+  assert.equal(x, 0.4);
+  assert.ok(Math.abs(y - 0.35) < 1e-9);
+});
+
+test('#film addresses', () => {
+  assert.deepEqual(readFilm('#film'), { scene: null, auto: false });
+  assert.deepEqual(readFilm('#film=auto'), { scene: null, auto: true });
+  assert.deepEqual(readFilm('#film=pool'), { scene: 'pool', auto: false });
+  assert.equal(readFilm('#store=sky-pool-63a'), null);
+  assert.equal(readFilm(''), null);
+});
+
+const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
+test('the tour in site.config.json hangs together', { skip: !TOUR }, () => {
+  const ids = TOUR.scenes.map((/** @type {{id: string}} */ s) => s.id);
+  assert.ok(ids.includes(TOUR.start), 'start is a scene');
+  assert.equal(new Set(ids).size, ids.length, 'scene ids are unique');
+  for (const c of TOUR.clips) assert.ok(ids.includes(c.from) && ids.includes(c.to), `clip ${c.from} → ${c.to}`);
+  for (const s of TOUR.scenes) {
+    assert.ok(route(TOUR.clips, TOUR.start, s.id), `${s.id} can be reached from the start`);
+    for (const p of s.spots ?? []) {
+      assert.ok(p.to || p.store, `${s.id}/${p.id} leads somewhere`);
+      if (p.to) assert.ok(route(TOUR.clips, s.id, p.to)?.length === 2, `${s.id}/${p.id}: a clip goes to ${p.to}`);
+    }
+  }
+  // the picture is labelled as an impression (CLAUDE.md: illustrative things are marked 示意)
+  for (const l of Object.keys(TOUR.note)) assert.ok(TOUR.note[l].length > 0);
+  assert.match(TOUR.note.zh ?? '', /示意/);
+});
+
+test('every spot has an outline on both picture formats', { skip: !TOUR }, () => {
+  const SPOTS = JSON.parse(fs.readFileSync('src/tour/spots.json', 'utf8'));
+  for (const s of TOUR.scenes)
+    for (const p of s.spots ?? [])
+      for (const f of ['wide', 'tall']) {
+        const poly = SPOTS[s.id]?.[f]?.[p.id];
+        assert.ok(poly?.length >= 3, `${s.id}/${f}/${p.id}`);
+        for (const [x, y] of poly) assert.ok(x >= -0.5 && x <= 1.5 && y >= -0.5 && y <= 1.5);
+      }
+});

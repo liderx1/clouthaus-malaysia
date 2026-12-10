@@ -499,6 +499,317 @@
           "description": "Directory categories whose items open on the floor plate"
         }
       }
+    },
+    "tour": {
+      "type": "object",
+      "description": "The film tour (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
+      "required": ["label", "note", "start", "scenes"],
+      "properties": {
+        "night": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Day (0) or night (1) for the 3D frames"
+        },
+        "label": {
+          "type": "object",
+          "description": "The tour's name on its button in the map",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "object",
+          "description": "The line on every picture saying it is an artist's impression (示意)",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "start": {
+          "type": "string",
+          "description": "The scene the tour opens on"
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "wide"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "title": {
+                "type": "object",
+                "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "store": {
+                "type": "string",
+                "description": "Directory slug this scene opens on the 3D map (#store=…)"
+              },
+              "night": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "hideMain": {
+                "type": "boolean",
+                "description": "Hide the main building's shell (a camera inside it)"
+              },
+              "set": {
+                "type": "array",
+                "description": "Capture-only blockout boxes on the main building's plan, so the photo model knows what stands where",
+                "items": {
+                  "type": "object",
+                  "required": ["at", "size"],
+                  "properties": {
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "[u, v, z]: centre on the plan and underside height"
+                    },
+                    "size": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "rough": {
+                      "type": "number"
+                    },
+                    "metal": {
+                      "type": "number"
+                    },
+                    "opacity": {
+                      "type": "number"
+                    },
+                    "glow": {
+                      "type": "string"
+                    },
+                    "glowK": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "wide": {
+                "type": "object",
+                "description": "The 16:9 camera",
+                "required": ["p", "t"],
+                "properties": {
+                  "p": {
+                    "description": "Camera position: [east, north, up] in metres, or { \"on\": [u, v, up] } on the main building's own plan",
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "on": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "t": {
+                    "description": "The point the camera looks at, as for p",
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "on": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "fov": {
+                    "type": "number",
+                    "description": "Vertical field of view in degrees"
+                  },
+                  "near": {
+                    "type": "number",
+                    "description": "Near clipping distance in metres (small for indoor cameras)"
+                  }
+                }
+              },
+              "tall": {
+                "type": "object",
+                "description": "The 9:16 camera (defaults to wide)",
+                "required": ["p", "t"],
+                "properties": {
+                  "p": {
+                    "description": "Camera position: [east, north, up] in metres, or { \"on\": [u, v, up] } on the main building's own plan",
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "on": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "t": {
+                    "description": "The point the camera looks at, as for p",
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "on": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "fov": {
+                    "type": "number",
+                    "description": "Vertical field of view in degrees"
+                  },
+                  "near": {
+                    "type": "number",
+                    "description": "Near clipping distance in metres (small for indoor cameras)"
+                  }
+                }
+              },
+              "spots": {
+                "type": "array",
+                "description": "What can be chosen on the picture: a slice of the main building between two heights, outlined from the 3D projection (src/tour/spots.json)",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "band", "label"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "band": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "[bottom, top] in metres"
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "Scene a clip leads to"
+                    },
+                    "store": {
+                      "type": "string",
+                      "description": "Directory slug opened on the 3D map instead"
+                    },
+                    "label": {
+                      "type": "object",
+                      "description": "Per-language wording (en, zh, zh-TW, ms); missing languages fall back to en",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "side": {
+                      "enum": ["left", "right"],
+                      "description": "Side of the outline the label sits on"
+                    },
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Label height down the outline (0 top, 1 bottom)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "clips": {
+          "type": "array",
+          "description": "Camera moves between scenes; each plays both ways",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 6
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

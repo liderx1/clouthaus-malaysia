@@ -1,7 +1,7 @@
 // Bundles src/map/*.js into public/map/map.js (three.js stays external, loaded through the page's import map).
 // `--watch` rebuilds on every save while working on the map.
 import fs from 'node:fs';
-import { build, context } from 'esbuild';
+import { build, context, transform } from 'esbuild';
 
 // raised from 120 KB when the EZ-Tree generator (~22 KB) came in for the trees near the camera
 const BUDGET_KB = 140;
@@ -45,10 +45,11 @@ const options = {
                 loader: 'js',
               },
         );
-        // the map reads site.config.json, but not its SEO defaults or test settings: keep those out of the download
+        // the map reads site.config.json, but not its SEO defaults, test settings or the film tour (src/tour has its own
+        // script): keep those out of the download
         b.onLoad({ filter: /site\.config\.json$/ }, (a) => {
           const c = JSON.parse(fs.readFileSync(a.path, 'utf8'));
-          for (const k of ['seo', 'test', '$schema']) delete c[k];
+          for (const k of ['seo', 'test', '$schema', 'tour']) delete c[k];
           // labels for the CMS only
           for (const f of c.floors ?? []) delete f.admin;
           if (c.drive) delete c.drive.starts;
@@ -71,16 +72,68 @@ const music = {
 };
 // the 3D floor plate of the typical floor, loaded the first time a unit type is opened (src/plate); three.js comes
 // from the page's import map
-const plate = { ...music, entryPoints: ['src/plate/plate.js'], outfile: 'public/map/plate.js', external: ['three', 'three/*'] };
-if (process.argv.includes('--watch')) {
+const plate = {
+  ...music,
+  entryPoints: ['src/plate/plate.js'],
+  outfile: 'public/map/plate.js',
+  external: ['three', 'three/*'],
+};
+// the film tour, its own script (src/tour): of site.config.json it takes only the tour's words and choices (the 3D
+// cameras and sets are for scripts/tour/capture.mjs), and its stylesheet comes inside it
+const tour = {
+  ...music,
+  entryPoints: ['src/tour/tour.js'],
+  outfile: 'public/map/tour.js',
+  plugins: [
+    {
+      name: 'tour',
+      setup(b) {
+        b.onLoad({ filter: /site\.config\.json$/ }, (a) => {
+          const t = JSON.parse(fs.readFileSync(a.path, 'utf8')).tour;
+          const tourOnly = t && {
+            label: t.label,
+            note: t.note,
+            start: t.start,
+            clips: t.clips.map((/** @type {{from: string, to: string}} */ c) => ({ from: c.from, to: c.to })),
+            scenes: t.scenes.map((/** @type {any} */ s) => ({
+              id: s.id,
+              title: s.title,
+              store: s.store,
+              spots: s.spots?.map((/** @type {any} */ p) => ({
+                id: p.id,
+                to: p.to,
+                store: p.store,
+                label: p.label,
+                side: p.side,
+                at: p.at,
+              })),
+            })),
+          };
+          return { contents: JSON.stringify({ tour: tourOnly }), loader: 'json' };
+        });
+        b.onLoad({ filter: /\.css$/ }, async (a) => ({
+          contents: (await transform(fs.readFileSync(a.path, 'utf8'), { loader: 'css', minify: true })).code,
+          loader: 'text',
+        }));
+      },
+    },
+  ],
+};
+if (process.argv.includes('--capture')) {
+  // the map with the film-camera hooks on top (src/capture), for scripts/tour/capture.mjs: never part of the site
+  await build({ ...options, entryPoints: ['src/capture/entry.js'], outfile: '.capture/map.js', sourcemap: false });
+  console.log('map: bundled .capture/map.js (capture build, not for the site)');
+} else if (process.argv.includes('--watch')) {
   await (await context(options)).watch();
   await (await context(music)).watch();
   await (await context(plate)).watch();
+  await (await context(tour)).watch();
   console.log('map: watching src/map');
 } else {
   await build(options);
   await build(music);
   await build(plate);
+  await build(tour);
   // performance budget: the map script is downloaded before anything shows, so keep it small
   const kb = fs.statSync(options.outfile).size / 1024;
   if (kb > BUDGET_KB) throw new Error(`map.js is ${kb.toFixed(0)} KB, over the ${BUDGET_KB} KB budget`);

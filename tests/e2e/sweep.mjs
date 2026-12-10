@@ -72,6 +72,7 @@ try {
         css: 'text/css',
         json: 'application/json',
         webp: 'image/webp',
+        mp4: 'video/mp4',
         jpg: 'image/jpeg',
         png: 'image/png',
         hdr: 'application/octet-stream',
@@ -382,6 +383,87 @@ try {
       )
         errors.push('language: not kept after reload');
       await p.click(`[data-lang="${site.langs[0]}"]`);
+    }
+  }
+  // the film tour (src/tour): opens from its chip, every pick sits on the screen with a thumb-sized target, a pick plays
+  // its clip to the next scene, Back and Escape work, the impression note is on every picture, and the 3D map rests
+  // while the tour covers it and runs again after
+  const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
+  if (TOUR?.scenes?.length) {
+    await fresh();
+    const entry = await p.$('.film-entry');
+    const box = entry && (await entry.boundingBox());
+    if (!box || box.width < 1) errors.push('film tour: no way in on the map');
+    else {
+      await p.$eval('[data-tab="go"]', (t) => /** @type {HTMLElement} */ (t).click());
+      await p.$eval('.film-entry', (e) => /** @type {HTMLElement} */ (e).click());
+      await p.waitForFunction(() => document.querySelector('.film-still')?.naturalWidth > 0, { timeout: 30000 });
+      await wait(2200);
+      const f0 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
+      await wait(1200);
+      if ((await p.evaluate(() => window.__mapFrames?.() ?? 0)) > f0 + 1)
+        errors.push('film tour: the 3D map keeps drawing behind it');
+      const look = await p.evaluate(() => {
+        const r = (/** @type {Element} */ e) => e.getBoundingClientRect();
+        const shown = [...document.querySelectorAll('.film-tag:not([hidden]), .film-choice:not([hidden])')];
+        return {
+          note: document.querySelector('.film-note')?.textContent ?? '',
+          title: document.querySelector('.film-title')?.textContent ?? '',
+          picks: shown.length,
+          off: shown.filter((e) => r(e).left < 0 || r(e).right > innerWidth + 1 || r(e).bottom > innerHeight + 1)
+            .length,
+          small: [...document.querySelectorAll('.film-choice:not([hidden]), .film-btn:not([hidden])')].filter(
+            (e) => r(e).height < 43.5,
+          ).length,
+        };
+      });
+      if (!look.note.trim()) errors.push('film tour: the picture is not labelled as an impression');
+      if (!look.title.trim()) errors.push('film tour: no scene title');
+      if (!look.picks) errors.push('film tour: nothing to choose on the first scene');
+      if (look.off) errors.push(`film tour: ${look.off} pick(s) off the screen`);
+      if (look.small) errors.push(`film tour: ${look.small} button(s) smaller than a thumb`);
+      await p.screenshot({ path: path.join(OUT, `${tag}_film-start.png`) });
+      shots.push('film-start');
+      // the first pick that leads to another scene
+      const go = TOUR.scenes
+        .find((/** @type {any} */ s) => s.id === TOUR.start)
+        ?.spots?.find((/** @type {any} */ x) => x.to);
+      if (go) {
+        await p.evaluate((id) => {
+          const e = /** @type {HTMLElement | null} */ (
+            document.querySelector(
+              `.film-tag:not([hidden]):not(.is-dot)[data-spot="${id}"], .film-choice:not([hidden])[data-spot="${id}"], .film-tag:not([hidden])[data-spot="${id}"]`,
+            )
+          );
+          e?.click();
+        }, go.id);
+        await p
+          .waitForFunction(
+            (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
+            { timeout: 40000 },
+            go.to,
+          )
+          .catch(() => errors.push(`film tour: the pick "${go.id}" did not lead to ${go.to}`));
+        await wait(2200);
+        await p.screenshot({ path: path.join(OUT, `${tag}_film-${go.to}.png`) });
+        shots.push(`film-${go.to}`);
+        await p.click('.film-back');
+        await p
+          .waitForFunction(
+            (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
+            { timeout: 40000 },
+            TOUR.start,
+          )
+          .catch(() => errors.push('film tour: Back did not return'));
+      }
+      await p.keyboard.press('Escape');
+      await wait(400);
+      if (!(await p.$eval('.film', (e) => /** @type {HTMLElement} */ (e).hidden)))
+        errors.push('film tour: Escape does not close it');
+      const f1 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
+      await wait(1500);
+      if ((await p.evaluate(() => window.__mapFrames?.() ?? 0)) <= f1)
+        errors.push('film tour: the 3D map did not start again');
     }
   }
   console.log(`${shots.length} states checked (${W}×${H}), screenshots in ${OUT}`);

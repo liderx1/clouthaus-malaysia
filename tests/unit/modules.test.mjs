@@ -68,7 +68,7 @@ test('core/ is pure: no three.js, no DOM, no imports from outside core', () => {
   }
 });
 
-test('every module is reachable from index.js (nothing left orphaned)', () => {
+test('every module is reachable from index.js or another bundle (nothing left orphaned)', () => {
   const seen = new Set();
   const walk = (f) => {
     if (seen.has(f)) return;
@@ -76,5 +76,14 @@ test('every module is reachable from index.js (nothing left orphaned)', () => {
     for (const d of graph.get(f) ?? []) walk(d);
   };
   walk('index.js');
+  // the separately bundled scripts (scripts/build-map.mjs) share core/ logic with the map
+  for (const entry of ['src/music/music.js', 'src/plate/plate.js', 'src/tour/tour.js']) {
+    if (!fs.existsSync(entry)) continue;
+    const src = fs.readFileSync(entry, 'utf8');
+    for (const m of src.matchAll(/from\s+'(\.[^']+)'/g)) {
+      const d = path.posix.relative(ROOT, path.posix.join(path.posix.dirname(entry), m[1]));
+      if (!d.startsWith('..')) walk(d);
+    }
+  }
   for (const f of files) assert.ok(seen.has(f), `${f} is not loaded by anything`);
 });

@@ -11,5 +11,11 @@
     "types": [],
     "skipLibCheck": true
   },
-  "include": ["src/map/**/*.js", "src/map/build-flags.d.ts"]
+  "include": [
+    "src/map/**/*.js",
+    "src/map/build-flags.d.ts",
+    "src/tour/**/*.js",
+    "src/tour/assets.d.ts",
+    "src/capture/**/*.js"
+  ]
 }
