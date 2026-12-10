@@ -56,8 +56,10 @@ await page.setViewport({
   hasTouch: FMT === 'tall',
 });
 await page.evaluateOnNewDocument((l) => localStorage.setItem('eko-lang', l), LANG);
-// the controls stay off the video: only the photograph, its picks, the title and the note
-const CLEAN = '.film-top, .film-choices { visibility: hidden !important; }';
+// the controls stay off the video: only the photograph, its picks, the title and the note. Where a pick's name does not
+// fit on the photograph (phones), its chip under the title is the only one shown, and only while it is lit.
+const CLEAN = `.film-top { visibility: hidden !important; }
+  .film-choice:not(.is-lit), .film-choice--open { display: none !important; }`;
 
 /** open the tour at a scene and wait until its photograph is in and its outlines are drawn */
 async function show(/** @type {string} */ id) {
