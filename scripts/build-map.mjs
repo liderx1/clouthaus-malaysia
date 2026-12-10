@@ -105,9 +105,7 @@ const tour = {
               ...(s.hideMain
                 ? {}
                 : Object.fromEntries(
-                    ['wide', 'tall']
-                      .filter((k) => s[k])
-                      .map((k) => [k, { p: s[k].p, t: s[k].t, fov: s[k].fov }]),
+                    ['wide', 'tall'].filter((k) => s[k]).map((k) => [k, { p: s[k].p, t: s[k].t, fov: s[k].fov }]),
                   )),
               spots: s.spots?.map((/** @type {any} */ p) => ({
                 id: p.id,

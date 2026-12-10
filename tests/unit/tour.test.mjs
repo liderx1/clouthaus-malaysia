@@ -2,7 +2,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { anchor, clipName, formatFor, links, points, coverFov, readView, reel, route } from '../../src/map/core/tour.js';
+import {
+  anchor,
+  clipName,
+  formatFor,
+  links,
+  points,
+  coverFov,
+  readView,
+  reel,
+  route,
+} from '../../src/map/core/tour.js';
 
 const CLIPS = [
   { from: 'skyline', to: 'tower' },

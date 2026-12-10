@@ -98,7 +98,7 @@ on any screen shape (`coverFov` in `src/map/core/tour.js`); it eases back to the
 The map gives the photo views its camera as `window.__map` (`src/map/main.js`).
 
 - A drag, a zoom, a tap on a home type or Reset view: the photograph fades and the 3D carries on from that view.
-- *Photo view*, first in the Explore row: flies the 3D camera to the nearest outside view, then shows its photograph.
+- _Photo view_, first in the Explore row: flies the 3D camera to the nearest outside view, then shows its photograph.
 - `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording (it stops
   on the last one with `data-done` set on `.film`).
 - By day the day pictures are shown when `tour.day` is `true` (`<scene>-<fmt>-day.webp`,

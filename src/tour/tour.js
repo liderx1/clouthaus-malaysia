@@ -522,7 +522,7 @@ function start(tour) {
       const p = /** @type {number[]} */ ((s[fmt] ?? s.wide).p);
       const q = m.camera.position,
         dd = (q.x - p[0]) ** 2 + (q.y - p[2]) ** 2 + (q.z + p[1]) ** 2;
-      if (dd < d) (d = dd), (best = s.id);
+      if (dd < d) ((d = dd), (best = s.id));
     }
     flyTo(best);
   });

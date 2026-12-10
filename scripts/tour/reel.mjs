@@ -1,4 +1,4 @@
-// Cuts the cinematic tour into one video for social posts, the way #film=auto plays it on the site: each scene is held
+// Cuts the photo views into one video for social posts, the way #view=auto plays them on the site: each scene is held
 // with the next pick drawn on the photograph, then the clip flies to it. The held pictures are screenshots of the real
 // tour page (so the outlines, labels and the artist's-impression note are exactly what visitors see); the clips are the
 // files in public/tour, with the same note laid over them.
@@ -56,20 +56,27 @@ await page.setViewport({
   hasTouch: FMT === 'tall',
 });
 await page.evaluateOnNewDocument((l) => localStorage.setItem('eko-lang', l), LANG);
-// the controls stay off the video: only the photograph, its picks, the title and the note. Where a pick's name does not
-// fit on the photograph (phones), its chip under the title is the only one shown, and only while it is lit.
-const CLEAN = `.film-top { visibility: hidden !important; }
+// the map's panels and labels stay off the video: only the photograph, its picks, the title and the note. Where a
+// pick's name does not fit on the photograph (phones), its chip under the title is the only one shown, while it is lit.
+const CLEAN = `.top, #panel, #labels, .compass, .scale, .ui-toggle, .route-note, .film-live, .film-back {
+    visibility: hidden !important; }
+  .film-cap { top: max(24px, env(safe-area-inset-top)) !important; }
   .film-choice:not(.is-lit), .film-choice--open { display: none !important; }`;
 
 /** open the tour at a scene and wait until its photograph is in and its outlines are drawn */
 async function show(/** @type {string} */ id) {
   // a fresh page each time: a change of hash alone would keep the styles added for the last shot
   await page.goto('about:blank');
-  await page.goto(`${BASE}/#film=${id}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/#view=${id}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     (want) => {
       const img = /** @type {HTMLImageElement | null} */ (document.querySelector('.film-still'));
-      return img?.complete && img.naturalWidth > 0 && img.src.includes(`/${want}-`);
+      return (
+        !!document.querySelector('.film.is-on') &&
+        img?.complete &&
+        img.naturalWidth > 0 &&
+        img.src.includes(`/${want}-`)
+      );
     },
     { timeout: 60000, polling: 200 },
     id,
