@@ -90,6 +90,15 @@ ffmpeg -i tower-pool-wide.mp4 -vf reverse -an -c:v libx264 -pix_fmt yuv420p -crf
 
 Encode every clip for the web as H.264, `yuv420p`, `+faststart`, with no audio track.
 
+A generated clip often starts or ends a little off its photographs. Dissolve the two stills into its first and last
+half second, before reversing, so the photograph hands over to the clip without a jump:
+
+```bash
+ffmpeg -i raw.mp4 -loop 1 -t 4 -i tower-wide.webp -loop 1 -t 4 -i pool-wide.webp -an -filter_complex \
+  "[0]scale=1280:720,setsar=1,fps=24[v];[1]scale=1280:720,setsar=1,fps=24,format=rgba,fade=out:st=0.15:d=0.45:alpha=1[a];[2]scale=1280:720,setsar=1,fps=24,format=rgba,fade=in:st=3.5:d=0.45:alpha=1[b];[v][a]overlay=shortest=1[x];[x][b]overlay=shortest=1,format=yuv420p" \
+  -t 4 -c:v libx264 -crf 23 -movflags +faststart tower-pool-wide.mp4
+```
+
 ### 4. In the site
 
 The site opens on the first view's photograph, over the 3D map at the same camera (not with `?test`, and not when the
@@ -102,7 +111,11 @@ The map gives the photo views its camera as `window.__map` (`src/map/main.js`).
 - `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording (it stops
   on the last one with `data-done` set on `.film`).
 - By day the day pictures are shown when `tour.day` is `true` (`<scene>-<fmt>-day.webp`,
-  `<from>-<to>-<fmt>-day.mp4`); otherwise the dusk set is used both day and night.
+  `<from>-<to>-<fmt>-day.mp4`); otherwise the dusk set is used both day and night. A scene's `titleDay` replaces its
+  title over the day picture (for a title that names the hour, such as "at dusk").
+- The picks are placed beside their spot, flipped to the other side, or shrunk to a dot when they would run off the
+  screen or under the header, the panel or the caption; a dot's pick shows as a button instead. A map label under a
+  pick is hidden while the photograph is up.
 
 The map rests while a photograph covers it: its animation frames are held until the visitor does something. A
 browser script that waits on a photograph must poll on a timer (`polling: 100` in Puppeteer), not on animation

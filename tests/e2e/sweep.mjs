@@ -428,6 +428,15 @@ try {
             small: [...document.querySelectorAll('.film-choice:not([hidden]), .film-btn:not([hidden])')].filter(
               (e) => r(e).height < 43.5,
             ).length,
+            // a map label drawn over a pick hides it (the labels sit above the photograph)
+            covered: [...document.querySelectorAll('.film-tag:not([hidden])')].filter((t) =>
+              [...document.querySelectorAll('#labels .lbl')].some((l) => {
+                const a = r(t),
+                  b = r(l);
+                const seen = getComputedStyle(l).visibility !== 'hidden' && +getComputedStyle(l).opacity > 0;
+                return seen && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+              }),
+            ).length,
           };
         });
       const check = async (/** @type {string} */ id) => {
@@ -436,6 +445,7 @@ try {
         if (!l.title.trim()) errors.push(`photo view ${id}: no title`);
         if (l.off) errors.push(`photo view ${id}: ${l.off} pick(s) off the screen`);
         if (l.small) errors.push(`photo view ${id}: ${l.small} button(s) smaller than a thumb`);
+        if (l.covered) errors.push(`photo view ${id}: ${l.covered} pick(s) under a map label`);
         return l;
       };
       if (!(await check(TOUR.start)).picks) errors.push('photo view: nothing to choose on the first photograph');
