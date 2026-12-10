@@ -1,4 +1,4 @@
-// The film tour's logic (src/map/core/tour.js) and its data in site.config.json / src/tour/spots.json.
+// The photo views' logic (src/map/core/tour.js) and their data in site.config.json / src/tour/spots.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -114,4 +114,26 @@ test('every spot has an outline on both picture formats', { skip: !TOUR }, () =>
         assert.ok(poly?.length >= 3, `${s.id}/${f}/${p.id}`);
         for (const [x, y] of poly) assert.ok(x >= -0.5 && x <= 1.5 && y >= -0.5 && y <= 1.5);
       }
+});
+
+test('every photograph and clip the views can ask for is in public/tour', { skip: !TOUR }, () => {
+  // dusk always; the day set too once tour.day is on (src/tour/tour.js picks by the map's light)
+  const sets = TOUR.day ? ['', '-day'] : [''];
+  const missing = [];
+  for (const set of sets)
+    for (const fmt of ['wide', 'tall']) {
+      for (const s of TOUR.scenes) {
+        const f = `public/tour/${s.id}-${fmt}${set}.webp`;
+        if (!fs.existsSync(f)) missing.push(f);
+      }
+      for (const c of TOUR.clips)
+        for (const [a, b] of [
+          [c.from, c.to],
+          [c.to, c.from],
+        ]) {
+          const f = `public/tour/${clipName(a, b, fmt)}${set}.mp4`;
+          if (!fs.existsSync(f)) missing.push(f);
+        }
+    }
+  assert.deepEqual(missing, []);
 });

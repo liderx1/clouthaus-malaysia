@@ -341,6 +341,9 @@ function start(tour) {
     document.body.classList.add('film-on');
     document.body.classList.toggle('film-room', inside(scene));
     if (mark) history.replaceState(null, '', auto ? '#view=auto' : `#view=${scene}`);
+    // the labels are placed again once the photograph and the page's fonts are in
+    raf(fit);
+    document.fonts?.ready.then(() => shown && fit());
     restSoon();
   }
   /** fade the photograph: the live 3D carries on from the same view */
@@ -476,6 +479,12 @@ function start(tour) {
       { capture: true, passive: true },
     );
 
+  // the map's panels settle after the page loads (and fold on phones): the labels on the photograph follow
+  const ro = new ResizeObserver(() => shown && !busy && fit());
+  for (const q of ['.top', '#panel']) {
+    const e = document.querySelector(q);
+    if (e) ro.observe(e);
+  }
   addEventListener('resize', () => {
     if (!shown || busy) return;
     const f = formatFor(innerWidth, innerHeight);
