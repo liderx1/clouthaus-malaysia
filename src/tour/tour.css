@@ -117,6 +117,8 @@ body.film-on .lbl--mall {
   cursor: pointer;
   pointer-events: auto;
   animation: film-in 0.5s 1.1s both;
+  /* the side is measured the moment it flips: no sliding (the site's buttons animate their transform) */
+  transition: none;
 }
 .film-tag[hidden] {
   display: none;
