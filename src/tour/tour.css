@@ -25,6 +25,7 @@
 .film.is-flying {
   pointer-events: auto;
 }
+body.film-on .lbl.film-under,
 body.film-room #labels,
 body.film-on .lbl--mall {
   visibility: hidden;

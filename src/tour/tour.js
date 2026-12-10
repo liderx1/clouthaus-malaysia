@@ -16,7 +16,7 @@ import { anchor, clipName, coverFov, formatFor, readView, reel, route } from '..
 /** @typedef {{ [lang: string]: string }} Text */
 /** @typedef {{ id: string, to?: string, store?: string, label: Text, side?: 'left' | 'right', at?: number }} Spot */
 /** @typedef {{ p: number[] | { on: number[] }, t: number[], fov: number }} Cam */
-/** @typedef {{ id: string, title: Text, store?: string, hideMain?: boolean, spots?: Spot[], wide: Cam, tall?: Cam }} Scene */
+/** @typedef {{ id: string, title: Text, titleDay?: Text, store?: string, hideMain?: boolean, spots?: Spot[], wide: Cam, tall?: Cam }} Scene */
 /** @typedef {{ label: Text, note: Text, start: string, day?: boolean, scenes: Scene[], clips: { from: string, to: string }[] }} Tour */
 /** @typedef {{ S: any, camera: any, controls: any }} Map3D */
 
@@ -221,7 +221,7 @@ function start(tour) {
     if (!still.src.endsWith(stillUrl(scene))) still.src = stillUrl(scene);
     el.classList.toggle('is-room', !!s.hideMain);
     document.body.classList.toggle('film-room', shown && !!s.hideMain);
-    title.textContent = t(s.title);
+    title.textContent = t((set() && s.titleDay) || s.title);
     note.textContent = t(tour.note);
     live.textContent = s.hideMain ? '' : ui('live');
     back.hidden = !s.hideMain;
@@ -320,6 +320,14 @@ function start(tour) {
     }
     // the button row grows as picks join it, so look twice
     for (const tag of all) if (!tag.classList.contains('is-dot') && off(tag)) showTag(tag, false);
+    // a map label under a pick steps aside while the photograph is up
+    const held = all.filter((tag) => !tag.hidden).map((tag) => tag.getBoundingClientRect());
+    for (const l of document.querySelectorAll('#labels .lbl')) {
+      l.classList.remove('film-under');
+      const q = l.getBoundingClientRect();
+      if (held.some((r) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top))
+        l.classList.add('film-under');
+    }
   }
 
   function light(/** @type {string} */ id, /** @type {boolean} */ on) {
@@ -357,6 +365,7 @@ function start(tour) {
     resume();
     el.classList.remove('is-on', 'is-room', 'is-flying');
     document.body.classList.remove('film-on', 'film-room');
+    for (const l of document.querySelectorAll('.lbl.film-under')) l.classList.remove('film-under');
     for (const v of clips.values()) v.pause();
     if (readView(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }

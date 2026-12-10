@@ -550,6 +550,13 @@
                   "type": "string"
                 }
               },
+              "titleDay": {
+                "type": "object",
+                "description": "The title over the day photograph (tour.day), when it differs",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
               "store": {
                 "type": "string",
                 "description": "Directory slug this scene opens on the 3D map (#store=…)"

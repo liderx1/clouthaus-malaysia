@@ -100,6 +100,7 @@ const tour = {
             scenes: t.scenes.map((/** @type {any} */ s) => ({
               id: s.id,
               title: s.title,
+              titleDay: s.titleDay,
               store: s.store,
               hideMain: s.hideMain,
               ...(s.hideMain

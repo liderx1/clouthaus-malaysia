@@ -423,6 +423,10 @@
           "en": "KL City Centre at dusk",
           "zh": "黄昏的吉隆坡市中心"
         },
+        "titleDay": {
+          "en": "KL City Centre by day",
+          "zh": "白天的吉隆坡市中心"
+        },
         "wide": {
           "p": [-856, 278.1, 420],
           "t": [60, 30, 230],
