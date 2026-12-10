@@ -397,7 +397,11 @@ try {
     else {
       await p.$eval('[data-tab="go"]', (t) => /** @type {HTMLElement} */ (t).click());
       await p.$eval('.film-entry', (e) => /** @type {HTMLElement} */ (e).click());
-      await p.waitForFunction(() => document.querySelector('.film-still')?.naturalWidth > 0, { timeout: 30000 });
+      // the tour holds animation frames while it is open (the map pauses), so every wait polls on a timer
+      await p.waitForFunction(() => document.querySelector('.film-still')?.naturalWidth > 0, {
+        timeout: 30000,
+        polling: 100,
+      });
       await wait(2200);
       const f0 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
       await wait(1200);
@@ -440,7 +444,7 @@ try {
         await p
           .waitForFunction(
             (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
-            { timeout: 40000 },
+            { timeout: 40000, polling: 100 },
             go.to,
           )
           .catch(() => errors.push(`film tour: the pick "${go.id}" did not lead to ${go.to}`));
@@ -451,7 +455,7 @@ try {
         await p
           .waitForFunction(
             (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
-            { timeout: 40000 },
+            { timeout: 40000, polling: 100 },
             TOUR.start,
           )
           .catch(() => errors.push('film tour: Back did not return'));

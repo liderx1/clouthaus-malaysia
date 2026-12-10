@@ -10,15 +10,16 @@ real interiors or finished works.
 
 ## What is where
 
-| Part | File |
-| --- | --- |
-| Scenes, cameras, picks, clips | `site.config.json` → `tour` (schema: `site.config.schema.json`) |
-| Player (in the site) | `src/tour/tour.js`, `src/tour/tour.css` → `public/map/tour.js` |
-| Player logic (tested) | `src/map/core/tour.js`, `tests/unit/tour.test.mjs` |
-| Pick outlines | `src/tour/spots.json` (written by the capture script) |
-| Capture hooks (not shipped) | `src/capture/` → `.capture/map.js` |
-| Capture script | `scripts/tour/capture.mjs`, outline tracing in `scripts/tour/outline.mjs` |
-| Media | `public/tour/<scene>-<wide\|tall>.webp`, `public/tour/<from>-<to>-<wide\|tall>.mp4` |
+| Part                          | File                                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| Scenes, cameras, picks, clips | `site.config.json` → `tour` (schema: `site.config.schema.json`)                     |
+| Player (in the site)          | `src/tour/tour.js`, `src/tour/tour.css` → `public/map/tour.js`                      |
+| Player logic (tested)         | `src/map/core/tour.js`, `tests/unit/tour.test.mjs`                                  |
+| Pick outlines                 | `src/tour/spots.json` (written by the capture script)                               |
+| Capture hooks (not shipped)   | `src/capture/` → `.capture/map.js`                                                  |
+| Capture script                | `scripts/tour/capture.mjs`, outline tracing in `scripts/tour/outline.mjs`           |
+| Reel for social posts         | `scripts/tour/reel.mjs` → `.capture/reel-<wide\|tall>-<lang>.mp4`                   |
+| Media                         | `public/tour/<scene>-<wide\|tall>.webp`, `public/tour/<from>-<to>-<wide\|tall>.mp4` |
 
 `wide` is 16:9 for screens held sideways, `tall` is 9:16 for phones. The player picks one by the screen's shape.
 
@@ -95,8 +96,21 @@ The tour has its own chip, first in the map's Explore row. It also opens from an
 - `#film=auto` plays the whole tour by itself for a screen recording. It lights each pick before its clip, and stops
   on the last scene with `data-done` set on `.film`.
 
-The 3D map pauses while the tour is open. With reduced motion, clips are replaced by cross-fades. If a clip has not
-loaded, the photograph takes over.
+The 3D map pauses while the tour is open. It holds the page's animation frames, so a browser script that waits on
+the open tour must poll on a timer (`polling: 100` in Puppeteer), not on animation frames. With reduced motion, clips
+are replaced by cross-fades. If a clip has not loaded, the photograph takes over.
+
+### 5. A video for social posts
+
+```bash
+node scripts/tour/reel.mjs               # 9:16 → .capture/reel-tall-en.mp4
+node scripts/tour/reel.mjs --fmt=wide    # 16:9 → .capture/reel-wide-en.mp4
+node scripts/tour/reel.mjs --lang=zh     # in another of the site's languages
+```
+
+The script plays the same route as `#film=auto`. It holds each scene, lights the pick that leads on, then flies
+there. The held pictures are screenshots of the tour page, so the outlines, labels and the artist's-impression note
+are what visitors see. The note stays on during the clips. It needs the site running, ffmpeg and Chrome.
 
 ## Checks
 
