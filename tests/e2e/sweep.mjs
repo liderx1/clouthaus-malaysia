@@ -386,9 +386,9 @@ try {
     }
   }
   // the photoreal tour (src/tour): the page a visitor lands on. Every picture is labelled as an impression, every
-  // pick and floor is on the screen with a thumb-sized target, the floor list leads into a room and Back out of it,
-  // a drag turns the view (a photoreal frame, never the grey 3D), the map rests underneath, and Map & directions
-  // hands over to the live 3D map, with a way back
+  // home on the floor is on the screen with a thumb-sized target, tapping one names it in the pill, Step inside
+  // leads into that home and Pick another home out of it, the map rests underneath, and Map & directions hands
+  // over to the live 3D map, with a way back
   const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
   if (TOUR?.scenes?.length) {
     await fresh();
@@ -417,15 +417,15 @@ try {
         p.evaluate(() => {
           const r = (/** @type {Element} */ e) => e.getBoundingClientRect();
           const seen = (/** @type {Element} */ e) => r(e).width > 0 && getComputedStyle(e).visibility !== 'hidden';
-          const picks = [...document.querySelectorAll('.film-tag:not([hidden]), .film-floor')].filter(seen);
+          const picks = [...document.querySelectorAll('.film-tag:not([hidden])')].filter(seen);
           return {
             note: document.querySelector('.film-note')?.textContent ?? '',
             title: document.querySelector('.film-title')?.textContent ?? '',
-            floors: document.querySelectorAll('.film-floor').length,
+            homes: document.querySelectorAll('.film-unit').length,
             off: [...document.querySelectorAll('.film-tag:not([hidden])')].filter(
               (e) => r(e).left < 0 || r(e).right > innerWidth + 1 || r(e).bottom > innerHeight + 1,
             ).length,
-            small: [...document.querySelectorAll('.film-btn:not([hidden]), .film-floor, .film-choice:not([hidden])')]
+            small: [...document.querySelectorAll('.film-btn:not([hidden]), .film-pick button:not([hidden])')]
               .filter(seen)
               .filter((e) => r(e).height < 43.5 || r(e).width < 43.5).length,
             picks: picks.length,
@@ -439,46 +439,37 @@ try {
         if (l.small) errors.push(`tour ${id}: ${l.small} button(s) smaller than a thumb`);
         return l;
       };
-      if (!(await check(TOUR.start)).floors) errors.push('tour: no floors to choose');
+      const scene = (/** @type {string} */ id) => TOUR.scenes.find((/** @type {any} */ s) => s.id === id);
+      const units = (scene(TOUR.start)?.spots ?? []).filter((/** @type {any} */ x) => x.unit != null);
+      if (units.length && (await check(TOUR.start)).homes !== units.length)
+        errors.push(`tour: ${units.length} homes to choose, not all of them on the floor`);
+      else if (!units.length) await check(TOUR.start);
       await p.screenshot({ path: path.join(OUT, `${tag}_tour-${TOUR.start}.png`) });
       shots.push(`tour-${TOUR.start}`);
-      const scene = (/** @type {string} */ id) => TOUR.scenes.find((/** @type {any} */ s) => s.id === id);
-      // a drag turns the view: a frame of the photoreal turn takes the photograph's place
-      const turnBy = async (/** @type {number} */ dx) => {
-        const cx = W / 2,
-          cy = H * 0.45;
-        await p.mouse.move(cx, cy);
-        await p.mouse.down();
-        for (let i = 1; i <= 8; i++) await p.mouse.move(cx + (dx * i) / 8, cy, { steps: 2 });
-        await p.mouse.up();
-        await wait(600);
-      };
-      if (scene(TOUR.start)?.turn) {
-        await wait(2500); // the frames load after the photograph
-        await turnBy(-W * 0.4);
-        if (!(await p.$('.film.is-on.is-turned')))
-          errors.push('tour: a drag does not turn the view (or its frames did not load)');
-        await p.screenshot({ path: path.join(OUT, `${tag}_tour-${TOUR.start}-turned.png`) });
-        shots.push(`tour-${TOUR.start}-turned`);
-        if (!(await p.$('.film.is-on'))) errors.push('tour: a drag left the tour');
-        await turnBy(W * 0.6);
-      }
-      // a floor with a room: in by the floor list, its card, and Back out
-      const room = scene(TOUR.start)?.spots?.find((/** @type {any} */ x) => x.to && scene(x.to)?.hideMain);
-      if (room) {
+      // choose a home: its tip and the pill name it, Step inside leads in, Pick another home out again
+      const home = units[0];
+      if (home) {
         await p.evaluate(
-          (x) => /** @type {HTMLElement} */ (document.querySelector(`.film-floor[data-spot="${x}"]`))?.click(),
-          room.id,
+          (x) => /** @type {HTMLElement} */ (document.querySelector(`.film-tag[data-spot="${x}"]`))?.click(),
+          home.id,
         );
-        if (!(await on(room.to))) errors.push(`tour: the floor "${room.id}" did not lead to ${room.to}`);
+        await wait(500);
+        const named = await p.evaluate(() => ({
+          tip: !document.querySelector('.film-tip')?.hidden,
+          go: !document.querySelector('.film-pick-go')?.hidden,
+        }));
+        if (!named.tip || !named.go) errors.push('tour: tapping a home does not name it or offer Step inside');
+        await p.screenshot({ path: path.join(OUT, `${tag}_tour-${TOUR.start}-chosen.png`) });
+        shots.push(`tour-${TOUR.start}-chosen`);
+        await p.click('.film-pick-go');
+        if (!(await on(home.to))) errors.push(`tour: Step inside did not lead into ${home.to}`);
         else {
           await wait(1500);
-          await check(room.to);
-          if (scene(room.to)?.card && (await p.$('.film-card[hidden]'))) errors.push(`tour ${room.to}: no card`);
-          await p.screenshot({ path: path.join(OUT, `${tag}_tour-${room.to}.png`) });
-          shots.push(`tour-${room.to}`);
-          await p.click('.film-back');
-          if (!(await on(TOUR.start))) errors.push('tour: Back did not lead out of the room');
+          await check(home.to);
+          await p.screenshot({ path: path.join(OUT, `${tag}_tour-${home.to}.png`) });
+          shots.push(`tour-${home.to}`);
+          await p.click('.film-pick-go');
+          if (!(await on(TOUR.start))) errors.push('tour: Pick another home did not lead back to the floor');
         }
       }
       // Map & directions: the live 3D map, and the way back to the tour on it

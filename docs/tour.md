@@ -4,11 +4,12 @@ The page a visitor lands on is a photoreal tour of the building, made from its 3
 "3D AI Mastery" method (and their house-tour reel): the 3D model in real metres fixes every camera, every move and
 every outline, and AI only adds materials and light. The grey model is never what the visitor sees.
 
-- It opens above the city and flies in to the building.
-- A drag turns the view: round the building outside, round the room inside. The turn is a photoreal clip made from
-  an even 3D camera turn, cut into frames that the hand scrubs through.
-- Floors are picked on the photograph (their outlines come from the 3D model) or from the floor list. A pick plays
-  the clip into that floor; a card tells what is there in the site's own words.
+- It opens above the city and flies in to the tower, then to a typical floor with the tower above it lifted away.
+- The visitor is given one thing to choose: their home. Every home on the floor is painted on the photograph from
+  the 3D model (its outline is the unit's own polygon on the developer's floor plan) with its type letter.
+- Tapping a home names it (type, bedrooms, bathrooms, size, which side it faces) and the pill offers _Step inside_.
+- Inside, the visitor stands in that home's living room looking out of its own windows, at its own view. The pill
+  has the facts, the floor plan, and _Pick another home_.
 - _Map & directions_ hands over to the live 3D map at the same view; the map's Explore row has the way back.
 
 Every picture is an artist's impression and is labelled that way on screen (`tour.note`, 示意). None of it shows
@@ -22,6 +23,8 @@ real interiors or finished works. The cards only repeat facts from the site's co
 | Player (in the site)          | `src/tour/tour.js`, `src/tour/tour.css` → `public/map/tour.js`                      |
 | Player logic (tested)         | `src/map/core/tour.js`, `tests/unit/tour.test.mjs`                                  |
 | Pick outlines                 | `src/tour/spots.json` (written by the capture script)                               |
+| Typical floor (plan data)     | `public/map/plate.json` (units, rooms, walls, types; `plate.data` in the config)    |
+| Typical floor in 3D           | `src/capture/cutaway.js` (slab, walls, furniture boxes, glass; capture only)        |
 | Capture hooks (not shipped)   | `src/capture/` → `.capture/map.js`                                                  |
 | Capture script                | `scripts/tour/capture.mjs`, outline tracing in `scripts/tour/outline.mjs`           |
 | Reel for social posts         | `scripts/tour/reel.mjs` → `.capture/reel-<wide\|tall>-<lang>.mp4`                   |
@@ -51,6 +54,11 @@ heights in white, depth-tested. A nearer tower that hides part of the slice ther
 
 `--only=tower,pool` and `--size=960x540` give a quick look. `--shots=file.json` tries cameras without touching the
 config. `--spots` redoes only the outlines.
+
+A scene with `cutaway: <level>` builds the typical floor from `plate.json` at that level and cuts the tower off
+above it, so the camera looks down into every home. Each unit's floor is its own part, so its outline in
+`spots.json` is the unit's polygon projected, not traced. With `inside: true` and `hideMain` the same floor is
+built full height, with ceilings, and the camera stands in that unit's living room (`unit`).
 
 A scene inside the building (`hideMain`) gets a `set` of plain boxes on the building's plan. They show the image model
 what stands where (deck, pool, sofas, walls). Give them their real sizes and use colours that say what they are.
@@ -103,9 +111,9 @@ ffmpeg -i raw.mp4 -loop 1 -t 4 -i tower-wide.webp -loop 1 -t 4 -i pool-wide.webp
   -t 4 -c:v libx264 -crf 23 -movflags +faststart tower-pool-wide.mp4
 ```
 
-### 4. The turns
+### 4. The turns (optional)
 
-A scene with `turn` (`{ "mode": "orbit" | "look", "deg": … }`) can be turned by hand. The capture script films an
+The current tour has none. A scene with `turn` (`{ "mode": "orbit" | "look", "deg": … }`) can be turned by hand. The capture script films an
 even camera turn from the scene's camera: round the building's target (`orbit`) or round where the camera stands
 (`look`), `deg` degrees (negative is clockwise seen from above):
 
@@ -136,12 +144,13 @@ only the site's header (name, day / night, sound, language) stays above it. The 
 animation frames are held until _Map & directions_ is pressed. The map gives the tour its camera as `window.__map`
 (`src/map/main.js`), so it opens on the view the tour was on (`coverFov` matches the picture's field of view).
 
-- A drag sideways turns the view (`scrub` in `src/map/core/tour.js`; the arrow keys too). Turned, the outlines and
-  labels step aside; any pick first turns back, then plays its clip.
-- The floor list (`spots` of the start scene, with `floor`) is always at hand: highest first, along the bottom on a
-  phone held upright. On a phone the labels on the picture show the floor only.
+- A pick with `unit` is a home: tapping it lights its outline, shows a tip with the type's facts from `plate.json`
+  and fills the pill; tapping it again, or _Step inside_, goes to its scene (which has the same `unit`).
+- A scene with `unit` shows `Inside <type>`, the unit number, its levels and its side, and the floor plan on request.
+- A clip with `video: false` has no film yet: the picture pushes in on the chosen home and dissolves into the next.
 - A pick with `to` plays the clip there; one with `card` shows the card (and `store` adds a button to the same
   entry on the 3D map). A room's own `card` shows when it is reached.
+- A drag sideways turns a scene that has a `turn` (`scrub` in `src/map/core/tour.js`; the arrow keys too).
 - `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording (it stops
   on the last one with `data-done` set on `.film`).
 - By day the day pictures are shown when `tour.day` is `true`; otherwise the dusk set is used both day and night. A
@@ -166,8 +175,9 @@ are what visitors see. The note stays on during the clips. It needs the site run
 ## Checks
 
 - `npm test`: the tour logic, and that the config hangs together (every pick leads somewhere, every scene can be
-  reached, every pick has an outline in both formats).
+  reached, every pick has an outline in both formats, every home on the floor exists in `plate.json` and leads
+  into its own scene).
 - `node tests/e2e/sweep.mjs --local-map`, and with `--phone`: opens `#view` and checks the impression note, the title,
-  that the floors and buttons are at least 44 px, that a drag turns the view without leaving the tour, that the
-  floor list leads into a room with its card and Back out, that the map rests under the tour, and that
+  that every home is on the floor and the buttons are at least 44 px, that tapping a home names it and _Step
+  inside_ leads into it and _Pick another home_ out, that the map rests under the tour, and that
   _Map & directions_ starts the live 3D map with a way back.

@@ -511,7 +511,7 @@
     },
     "tour": {
       "type": "object",
-      "description": "The photo views (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
+      "description": "The photoreal tour (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips, with one thing to choose: a home on the cut-away floor. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
       "required": ["label", "note", "start", "scenes"],
       "properties": {
         "night": {
@@ -546,7 +546,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "title", "wide"],
+            "required": ["id", "wide"],
             "properties": {
               "id": {
                 "type": "string",
@@ -763,7 +763,7 @@
                 "description": "What can be chosen on the picture: a slice of the main building between two heights, outlined from the 3D projection (src/tour/spots.json)",
                 "items": {
                   "type": "object",
-                  "required": ["id", "band", "label"],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string"
@@ -834,8 +834,13 @@
                           }
                         }
                       }
+                    },
+                    "unit": {
+                      "type": "integer",
+                      "description": "On the cut-away floor: the home this pick is (its outline comes from the 3D, its facts from public/map/plate.json)"
                     }
-                  }
+                  },
+                  "description": "A pick on the picture: a band of the tower (`band`) or a home on the cut-away floor (`unit`)"
                 }
               },
               "card": {
@@ -887,8 +892,28 @@
                     "minimum": 1
                   }
                 }
+              },
+              "eyebrow": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "The small line above the title"
+              },
+              "cutaway": {
+                "type": "number",
+                "description": "Capture only: the level at which the tower is cut open, the typical floor built from public/map/plate.json standing in it"
+              },
+              "inside": {
+                "type": "boolean",
+                "description": "Capture only: with cutaway, the floor with full-height walls, glass and a ceiling, for a camera inside a home"
+              },
+              "unit": {
+                "type": "integer",
+                "description": "Inside this home: the unit number on the typical floor (public/map/plate.json)"
               }
-            }
+            },
+            "description": "A view. It needs a title unless it is inside a home (`unit`), whose title comes from the floor plan's data."
           }
         },
         "clips": {
@@ -908,6 +933,10 @@
                 "type": "number",
                 "minimum": 3,
                 "maximum": 6
+              },
+              "video": {
+                "type": "boolean",
+                "description": "false while the clip is not made yet: the page zooms into the pick and dissolves instead"
               }
             }
           }

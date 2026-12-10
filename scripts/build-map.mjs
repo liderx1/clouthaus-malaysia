@@ -97,11 +97,19 @@ const tour = {
             start: t.start,
             intro: t.intro,
             day: t.day,
-            clips: t.clips.map((/** @type {{from: string, to: string}} */ c) => ({ from: c.from, to: c.to })),
+            plate: JSON.parse(fs.readFileSync(a.path, 'utf8')).plate?.data,
+            clips: t.clips.map((/** @type {{from: string, to: string, video?: boolean}} */ c) => ({
+              from: c.from,
+              to: c.to,
+              video: c.video,
+            })),
             scenes: t.scenes.map((/** @type {any} */ s) => ({
               id: s.id,
               title: s.title,
               titleDay: s.titleDay,
+              eyebrow: s.eyebrow,
+              unit: s.unit,
+              cut: s.cutaway != null && !s.inside,
               store: s.store,
               hideMain: s.hideMain,
               card: s.card,
@@ -120,6 +128,7 @@ const tour = {
                 at: p.at,
                 floor: p.floor,
                 card: p.card,
+                unit: p.unit,
               })),
             })),
           };

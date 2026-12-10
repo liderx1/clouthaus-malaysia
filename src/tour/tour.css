@@ -119,6 +119,22 @@ body.film-on #labels {
   stroke-width: 2.5;
   filter: drop-shadow(0 0 10px rgba(244, 230, 198, 0.85));
 }
+.film-unit {
+  stroke-opacity: 0.32;
+  stroke-width: 1.2;
+}
+.film-unit.is-lit {
+  fill: rgba(230, 207, 161, 0.22);
+  stroke-opacity: 0.95;
+  stroke-width: 2;
+}
+.film-unit.is-chosen {
+  fill: rgba(244, 230, 198, 0.34);
+  stroke: #fff8ea;
+  stroke-opacity: 1;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 12px rgba(244, 230, 198, 0.95));
+}
 @keyframes film-draw {
   to {
     stroke-dashoffset: 0;
@@ -193,9 +209,184 @@ body.film-on #labels {
   margin: 0 10px 0 0;
   text-align: right;
 }
-.film-tag.is-lit span {
+.film-tag.is-lit span,
+.film-tag.is-chosen span {
   background: var(--champagne, #e6cfa1);
   color: #1a130b;
+}
+/* a home's letter, in the middle of its outline */
+.film-tag--c {
+  transform: translate(-50%, -50%);
+  padding: 8px;
+}
+.film-tag--c i {
+  display: none;
+}
+.film-tag--c span {
+  margin: 0;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  text-align: center;
+  border: 1px solid rgba(230, 207, 161, 0.55);
+}
+
+/* a home's facts beside it, as it is pointed at or chosen */
+.film-tip {
+  position: fixed;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid rgba(230, 207, 161, 0.4);
+  border-radius: 12px;
+  background: rgba(20, 16, 12, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: film-in 0.2s both;
+}
+.film-tip[hidden] {
+  display: none;
+}
+.film-tip b {
+  font-size: 14px;
+}
+.film-tip span {
+  font-size: 12.5px;
+}
+.film-tip small {
+  font-size: 11px;
+  color: var(--champagne, #e6cfa1);
+}
+.film-tip small::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #5fd38a;
+}
+
+/* the pill at the foot: your home, and the way in */
+.film-pick {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 10px;
+  border: 1px solid rgba(230, 207, 161, 0.45);
+  border-radius: 999px;
+  background: rgba(20, 16, 12, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: film-up 0.45s ease both;
+}
+.film-pick[hidden] {
+  display: none;
+}
+.film-pick-n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(245, 239, 228, 0.6);
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+}
+.film-pick p {
+  display: grid;
+  margin: 0;
+  padding-right: 6px;
+  min-width: 0;
+  line-height: 1.25;
+}
+.film-pick small {
+  font-size: 11px;
+  color: rgba(245, 239, 228, 0.7);
+}
+.film-pick b {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.film-pick button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--champagne, #e6cfa1);
+  color: #1a130b;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  /* the site's buttons move on hover: not these */
+  transition: background 0.2s;
+}
+.film-pick .film-pick-plan {
+  background: rgba(245, 239, 228, 0.14);
+  color: inherit;
+}
+.film-pick button[hidden] {
+  display: none;
+}
+.film-pick:not(.is-set) {
+  padding-right: 22px;
+}
+
+/* a floor plan, full screen */
+.film-plan {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 72px 16px 24px;
+  background: rgba(8, 12, 18, 0.92);
+  cursor: zoom-out;
+}
+.film-plan[hidden] {
+  display: none;
+}
+.film-plan img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+.film-plan-x {
+  position: absolute;
+  right: 12px;
+  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(245, 239, 228, 0.14);
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* no clip yet: a push into the pick while the next picture dissolves in */
+.film-still.is-push {
+  transform: scale(2.6);
+  transition: transform 1.35s cubic-bezier(0.55, 0, 0.35, 1);
 }
 @keyframes film-in {
   from {
@@ -203,34 +394,73 @@ body.film-on #labels {
   }
 }
 
-/* the caption: what the view is, the impression note, how to turn it, and Back */
+/* the caption, centred at the top: a small line, the title and a rule under it (Back sits apart, top left) */
 .film-cap {
   position: absolute;
-  left: max(20px, env(safe-area-inset-left));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   top: calc(max(16px, env(safe-area-inset-top)) + 58px);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
-  max-width: min(420px, calc(100vw - 40px));
+  width: min(720px, calc(100vw - 40px));
+  text-align: center;
   pointer-events: none;
   transition: opacity 0.4s;
+}
+.film-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--champagne, #e6cfa1);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+.film-eyebrow[hidden] {
+  display: none;
+}
+.film-back {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
 }
 .film-cap > * {
   pointer-events: auto;
 }
 .film-title {
   margin: 0;
-  font-size: clamp(20px, 2.4vw, 30px);
+  font-size: clamp(24px, 3.4vw, 44px);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
   text-wrap: balance;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
 }
+/* a thin rule with a diamond in the middle, under the title */
+.film-title::after {
+  content: '';
+  display: block;
+  width: 150px;
+  height: 7px;
+  margin: 10px auto 0;
+  background:
+    linear-gradient(45deg, transparent 40%, var(--champagne, #e6cfa1) 41% 59%, transparent 60%) center / 7px 7px
+      no-repeat,
+    linear-gradient(var(--champagne, #e6cfa1), var(--champagne, #e6cfa1)) center / 100% 1px no-repeat;
+  opacity: 0.8;
+}
+/* the impression note: small, in a corner, on every picture */
 .film-note {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  max-width: 46vw;
+  text-align: right;
   margin: 0;
-  font-size: 11px;
+  font-size: 10.5px;
   letter-spacing: 0.03em;
   color: rgba(245, 239, 228, 0.75);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
@@ -296,7 +526,6 @@ body.film-on #labels {
   margin-top: -2px;
 }
 .film-btn:hover,
-.film-floor:hover,
 .film-choice:hover {
   background: rgba(230, 207, 161, 0.28);
 }
@@ -311,76 +540,6 @@ body.film-on #labels {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* the floors: like the buttons of a lift, highest first */
-.film-floors {
-  position: absolute;
-  right: max(20px, env(safe-area-inset-right));
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(280px, 30vw);
-}
-.film-floors > p {
-  margin: 0 0 2px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(245, 239, 228, 0.75);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-.film-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.film-floor {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 6px 14px 6px 6px;
-  border: 1px solid rgba(230, 207, 161, 0.22);
-  border-radius: 14px;
-  background: rgba(13, 27, 42, 0.62);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-.film-floor b {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: rgba(230, 207, 161, 0.16);
-  color: var(--champagne, #e6cfa1);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.film-floor.is-lit,
-.film-floor.is-here {
-  border-color: var(--champagne, #e6cfa1);
-}
-.film-floor.is-here b {
-  background: var(--champagne, #e6cfa1);
-  color: #1a130b;
 }
 
 /* the card: what is on the floor, in the site's own words */
@@ -474,33 +633,6 @@ body.film-on #labels {
 
 /* phones held upright: the floors along the bottom, the card above them, the map button under the header */
 @container (max-aspect-ratio: 1/1) {
-  .film-floors {
-    left: 12px;
-    right: 12px;
-    top: auto;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    transform: none;
-    width: auto;
-  }
-  .film-floors > p {
-    display: none;
-  }
-  .film-list {
-    flex-direction: row;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .film-floor {
-    flex: none;
-    max-width: 200px;
-    min-height: 48px;
-    font-size: 12px;
-  }
-  .film-floor b {
-    min-width: 36px;
-    height: 36px;
-  }
   .film-card {
     left: 12px;
     width: auto;
@@ -524,11 +656,37 @@ body.film-on #labels {
     white-space: nowrap;
   }
   .film-cap {
-    left: 16px;
-    max-width: calc(100vw - 84px);
+    width: calc(100vw - 40px);
+    top: calc(max(16px, env(safe-area-inset-top)) + 104px);
   }
   .film-title {
-    font-size: 20px;
+    font-size: 24px;
+  }
+  .film-title::after {
+    width: 110px;
+  }
+  .film-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  .film-pick {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    max-width: none;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    border-radius: 22px;
+    flex-wrap: wrap;
+  }
+  .film-pick p {
+    flex: 1 0 calc(100% - 52px);
+  }
+  .film-pick button {
+    flex: 1 0 auto;
+  }
+  .film-note {
+    max-width: calc(100vw - 32px);
+    bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
 
@@ -538,13 +696,12 @@ body.film-on #labels {
 .film.is-flying .film-title,
 .film.is-flying .film-hint,
 .film.is-flying .film-back,
+.film.is-flying .film-eyebrow,
+.film.is-flying .film-pick,
 .film.is-flying .film-card {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
-}
-.film.is-flying .film-floors {
-  pointer-events: none;
 }
 
 /* the way back to the tour, first in the Explore row of the map */

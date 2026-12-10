@@ -61,6 +61,8 @@ const shotOf = (/** @type {any} */ s, /** @type {string} */ k) => ({
   night: s.night ?? TOUR.night ?? 1,
   set: s.set,
   hideMain: s.hideMain,
+  cutaway: s.cutaway,
+  inside: s.inside,
   ...(s[k] ?? s.wide),
 });
 const SPOTS_FILE = 'src/tour/spots.json';
@@ -94,14 +96,20 @@ try {
       await page.evaluate(() => /** @type {any} */ (window).__cap.frames(2));
       const file = path.join(OUT, 'frames', `${s.id}-${f.k}.png`);
       if (!args.includes('--spots')) (await still(file), console.log(`frame ${file}`));
-      if (s.spots?.length) {
+      if (s.cutaway != null && !s.inside) {
+        // the cut-away floor: every unit's outline on the picture, straight from the 3D (no mask: nothing stands over it)
+        const got = await page.evaluate(() => /** @type {any} */ (window).__cap.units());
+        (spots[s.id] ??= {})[f.k] = Object.fromEntries(Object.entries(got).map(([n, v]) => [`unit-${n}`, v]));
+        console.log(`units ${s.id}-${f.k}: ${Object.keys(got).length}`);
+      }
+      if (s.spots?.some((/** @type {any} */ x) => x.band)) {
         // each pick's outline: the part of its slice of the building that is not hidden behind anything nearer, traced
         // from a mask at half size; the slice's whole outline if all of it is hidden
         const mw = Math.round(f.w / 2),
           mh = Math.round(f.h / 2);
         /** @type {Record<string, [number, number][]>} */
         const got = {};
-        for (const x of s.spots) {
+        for (const x of s.spots.filter((/** @type {any} */ x) => x.band)) {
           const bits = await page.evaluate(
             (b, w, h) => /** @type {any} */ (window).__cap.mask(b[0], b[1], w, h),
             x.band,

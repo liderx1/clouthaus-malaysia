@@ -164,3 +164,13 @@ export function scrub(from, dx, width, dir = 1) {
   const f = from + (dir * dx * (TURN.frames - 1)) / Math.max(1, width);
   return Math.max(0, Math.min(TURN.frames - 1, Math.round(f)));
 }
+
+/**
+ * The middle of an outline (its corners' average): where a home's letter sits, and where the push into it aims.
+ * @param {Poly} poly
+ * @returns {[number, number]}
+ */
+export const centre = (poly) => [
+  poly.reduce((a, q) => a + q[0], 0) / poly.length,
+  poly.reduce((a, q) => a + q[1], 0) / poly.length,
+];

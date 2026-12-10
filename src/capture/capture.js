@@ -14,6 +14,8 @@ import { composer } from '../map/post.js';
 import { camera, controls, redrawShadows, renderer, scene } from '../map/stage.js';
 import { S } from '../map/state.js';
 
+import { buildCutaway } from './cutaway.js';
+
 const FP = CONFIG.main.footprint ?? { facing: 0 };
 const b = ((FP.facing ?? 0) * Math.PI) / 180;
 // floor plan → world, as the floor plate does it: u along the long side, v toward the facade the building "faces"
@@ -127,13 +129,52 @@ function hull(/** @type {number[][]} */ pts) {
 const BLACK = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
 const WHITE = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, depthFunc: THREE.LessEqualDepth });
 
+/** the cut-away floor (one, built the first time a shot asks for it) and the tower clipped above it */
+let cut = /** @type {{ group: THREE.Group, units: Map<number, number[][]>, top: number, inside?: boolean } | null} */ (null);
+const lift = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+async function cutaway(/** @type {number | null | undefined} */ level, inside = false) {
+  if (level == null) {
+    if (cut) cut.group.visible = false;
+    renderer.localClippingEnabled = false;
+    return;
+  }
+  const z = level * (CONFIG.main.tower?.floorHeight ?? 3.8);
+  if (!cut || cut.top !== z || !!cut.inside !== inside) {
+    if (cut) scene.remove(cut.group);
+    const plate = await (await fetch(String(CONFIG.plate?.data ?? '/map/plate.json'))).json();
+    cut = { ...buildCutaway(plate, z, inside), inside };
+    const g = cut.group;
+    g.matrixAutoUpdate = false;
+    g.matrix.makeBasis(
+      new THREE.Vector3(Uv[0], 0, -Uv[1]),
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(-Vv[0], 0, Vv[1]),
+    );
+    g.matrix.setPosition(mallC[0], z, -mallC[1]);
+    scene.add(g);
+  }
+  cut.group.visible = true;
+  // inside a home the tower's own shell is hidden (the scene's hideMain), not cut
+  if (inside) return void (renderer.localClippingEnabled = false);
+  // the tower above the floor is lifted off: every material of the main building is clipped at the floor
+  lift.constant = z - 0.02;
+  renderer.localClippingEnabled = true;
+  mallGroup.traverse((o) => {
+    const m = /** @type {any} */ (o).material;
+    for (const x of Array.isArray(m) ? m : m ? [m] : []) {
+      x.clippingPlanes = [lift];
+      x.needsUpdate = true;
+    }
+  });
+}
+
 const cap = {
   /** the main building, for planning shots: centre, outline, height, plan axes */
   building: { c: mallC, ring: MR, h: MALL_H, u: Uv, v: Vv },
   local,
   /**
    * Place the film camera. `p` and `t` are `[east, north, up]`, or `{ on: [u, v, up] }` on the building's plan.
-   * @param {{ p: any, t: any, fov?: number, near?: number, night?: number, set?: any[], id?: string, hideMain?: boolean }} s
+   * @param {{ p: any, t: any, fov?: number, near?: number, night?: number, set?: any[], id?: string, hideMain?: boolean, cutaway?: number, inside?: boolean }} s
    */
   async shot(s) {
     S.fly = null;
@@ -149,6 +190,7 @@ const cap = {
       shown = SETS.get(k);
       /** @type {THREE.Object3D} */ (shown).visible = true;
     }
+    await cutaway(s.cutaway, !!s.inside);
     redrawShadows();
     // inside the building (a roof deck, a lounge) the tower's own shell is replaced by the scene's blockout
     mallGroup.visible = !s.hideMain;
@@ -248,6 +290,23 @@ const cap = {
       let row = '';
       for (let x = 0; x < w; x++) row += px[(y * w + x) * 4] > 127 ? '1' : '0';
       out += row;
+    }
+    return out;
+  },
+  /** each unit of the cut-away floor as its outline on the picture, 0–1 from the top-left, by unit number */
+  units() {
+    if (!cut) return {};
+    if (want) (camera.position.copy(want.p), camera.lookAt(want.t));
+    camera.updateMatrixWorld();
+    /** @type {Record<number, number[][]>} */
+    const out = {};
+    const top = cut.top;
+    for (const [n, poly] of cut.units) {
+      out[n] = poly.map((p) => {
+        const w = local([p[0], p[1], top + 0.05]);
+        const q = V(w[0], w[1], w[2]).project(camera);
+        return [+((q.x + 1) / 2).toFixed(4), +((1 - q.y) / 2).toFixed(4)];
+      });
     }
     return out;
   },

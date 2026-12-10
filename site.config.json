@@ -407,7 +407,7 @@
   },
   "tour": {
     "night": 1,
-    "day": true,
+    "day": false,
     "label": {
       "en": "Photoreal tour",
       "zh": "实景导览"
@@ -416,7 +416,7 @@
       "en": "Artist's impression, rendered by AI from the 3D model",
       "zh": "示意图：依 3D 模型以 AI 渲染"
     },
-    "start": "tower",
+    "start": "floor",
     "scenes": [
       {
         "id": "skyline",
@@ -468,349 +468,434 @@
         },
         "spots": [
           {
-            "id": "pool",
-            "band": [246.6, 258],
-            "to": "pool",
-            "label": {
-              "en": "Level 63A · Rooftop sky pool",
-              "zh": "63A 楼 · 屋顶空中泳池"
-            },
-            "floor": "63A"
-          },
-          {
-            "id": "lounge",
-            "band": [125.4, 133.5],
-            "to": "lounge",
-            "label": {
-              "en": "Levels 33 & 33A · Sky facilities",
-              "zh": "33 与 33A 楼 · 空中设施"
-            },
-            "floor": "33"
-          },
-          {
             "id": "homes",
+            "to": "floor",
             "side": "left",
             "at": 0.72,
             "band": [28, 244.7],
-            "store": "type-b-81098sf",
             "label": {
-              "en": "Residences · 15 unit types",
-              "zh": "住宅 · 15 种户型"
-            },
-            "floor": "17–32",
-            "card": {
-              "subtitle": {
-                "en": "Typical floor, levels 17–32",
-                "zh": "标准层 17–32 楼"
-              },
-              "title": {
-                "en": "15 types from 549 to 1,216 sq ft",
-                "zh": "15 种户型，549 至 1,216 平方英尺"
-              },
-              "desc": {
-                "en": "Types A to N plus L1, 1 to 3 bedrooms, four dual-key types and three garden units on level 9.",
-                "zh": "A 至 N 及 L1 型，一至三房，4 种双钥匙户型及 9 楼 3 个花园单位。"
-              }
+              "en": "Pick your home",
+              "zh": "选择你的家"
             }
           }
         ]
       },
       {
-        "id": "pool",
-        "title": {
-          "en": "Level 63A · Sky pool facing the Twin Towers",
-          "zh": "63A 楼 · 面向双峰塔的空中泳池"
+        "id": "floor",
+        "cutaway": 48,
+        "eyebrow": {
+          "en": "A typical floor · 12 homes",
+          "zh": "标准层 · 12 户"
         },
-        "store": "sky-pool-63a",
-        "hideMain": true,
-        "set": [
-          {
-            "at": [0, 0, 248.2],
-            "size": [52.7, 25.3, 0.3],
-            "color": "#B8AFA3"
-          },
-          {
-            "at": [0, 8.7, 248.38],
-            "size": [49, 7.4, 0.14],
-            "color": "#3FC1C9",
-            "glow": "#35B4BE",
-            "glowK": 0.9,
-            "rough": 0.08
-          },
-          {
-            "at": [0, -8.6, 248.5],
-            "size": [42, 8, 5.2],
-            "color": "#6E5A45"
-          },
-          {
-            "at": [0, -5.2, 253.7],
-            "size": [52.7, 15, 0.35],
-            "color": "#8A6E4F"
-          },
-          {
-            "at": [-19, 1.6, 248.5],
-            "size": [0.8, 0.8, 5.2],
-            "color": "#D8D2C6"
-          },
-          {
-            "at": [-7, 1.6, 248.5],
-            "size": [0.8, 0.8, 5.2],
-            "color": "#D8D2C6"
-          },
-          {
-            "at": [7, 1.6, 248.5],
-            "size": [0.8, 0.8, 5.2],
-            "color": "#D8D2C6"
-          },
-          {
-            "at": [19, 1.6, 248.5],
-            "size": [0.8, 0.8, 5.2],
-            "color": "#D8D2C6"
-          },
-          {
-            "at": [-16.4, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-14.7, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-10.6, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-8.9, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-4.6, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-2.9, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [3, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [4.7, 3.3, 248.5],
-            "size": [0.75, 2, 0.35],
-            "color": "#EFE9DD"
-          },
-          {
-            "at": [-24.4, 2.5, 248.5],
-            "size": [2.6, 3, 0.6],
-            "color": "#3A3530"
-          },
-          {
-            "at": [-24.4, 2.5, 249.1],
-            "size": [2, 2.2, 2.6],
-            "color": "#3E6B3A"
-          },
-          {
-            "at": [23, 2.5, 248.5],
-            "size": [3, 3, 0.6],
-            "color": "#3A3530"
-          },
-          {
-            "at": [23, 2.5, 249.1],
-            "size": [2.2, 2.2, 2.6],
-            "color": "#3E6B3A"
-          }
-        ],
+        "title": {
+          "en": "Pick your home",
+          "zh": "选择你的家"
+        },
         "wide": {
           "p": {
-            "on": [-19.5, 2.4, 250.1]
+            "on": [0, -52, 232]
           },
-          "t": [160, 36, 292.5],
-          "fov": 66,
-          "near": 0.5
+          "t": {
+            "on": [0, 5, 182]
+          },
+          "fov": 40,
+          "near": 1
         },
         "tall": {
           "p": {
-            "on": [-19.5, 2.4, 250.1]
+            "on": [-56, -22, 248]
           },
-          "t": [160, 36, 310.5],
-          "fov": 84,
-          "near": 0.5
+          "t": {
+            "on": [6, 6, 182]
+          },
+          "fov": 46,
+          "near": 1
         },
-        "card": {
-          "subtitle": {
-            "en": "Level 63A · rooftop",
-            "zh": "63A 楼 · 顶楼"
+        "spots": [
+          {
+            "id": "unit-3",
+            "to": "home-3",
+            "unit": 3
           },
-          "title": {
-            "en": "A 25 m infinity pool facing the Twin Towers",
-            "zh": "面向双峰塔的 25 米无边际泳池"
+          {
+            "id": "unit-2",
+            "to": "home-2",
+            "unit": 2
           },
-          "desc": {
-            "en": "The 63A rooftop: sky pool, jacuzzi, floating lounge, BBQ and Clout Bar.",
-            "zh": "63A 楼顶：空中泳池、按摩池、漂浮休憩区、烧烤区与 Clout 酒吧。"
+          {
+            "id": "unit-1",
+            "to": "home-1",
+            "unit": 1
+          },
+          {
+            "id": "unit-4",
+            "to": "home-4",
+            "unit": 4
+          },
+          {
+            "id": "unit-5",
+            "to": "home-5",
+            "unit": 5
+          },
+          {
+            "id": "unit-6",
+            "to": "home-6",
+            "unit": 6
+          },
+          {
+            "id": "unit-7",
+            "to": "home-7",
+            "unit": 7
+          },
+          {
+            "id": "unit-8",
+            "to": "home-8",
+            "unit": 8
+          },
+          {
+            "id": "unit-9",
+            "to": "home-9",
+            "unit": 9
+          },
+          {
+            "id": "unit-10",
+            "to": "home-10",
+            "unit": 10
+          },
+          {
+            "id": "unit-11",
+            "to": "home-11",
+            "unit": 11
+          },
+          {
+            "id": "unit-12",
+            "to": "home-12",
+            "unit": 12
           }
+        ]
+      },
+      {
+        "id": "home-3",
+        "unit": 3,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-16.71, 5.6, 184.0]
+          },
+          "t": {
+            "on": [-16.71, 18.6, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [-16.71, 5.6, 184.0]
+          },
+          "t": {
+            "on": [-16.71, 18.6, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
         }
       },
       {
-        "id": "lounge",
-        "title": {
-          "en": "Level 33 · Sky lounge",
-          "zh": "33 楼 · 空中酒廊"
-        },
-        "store": "sky-lounge-33",
+        "id": "home-2",
+        "unit": 2,
+        "cutaway": 48,
+        "inside": true,
         "hideMain": true,
-        "set": [
-          {
-            "at": [-16, 5.8, 126.60000000000001],
-            "size": [18.4, 13.7, 0.3],
-            "color": "#5A534C"
-          },
-          {
-            "at": [-16, 4.75, 134.1],
-            "size": [18.4, 11.5, 0.3],
-            "color": "#3A3430"
-          },
-          {
-            "at": [-16, -1.2, 126.9],
-            "size": [18.4, 0.4, 7.2],
-            "color": "#8A5E3C"
-          },
-          {
-            "at": [-6.8, 4.75, 126.9],
-            "size": [0.4, 11.5, 7.2],
-            "color": "#7A553A"
-          },
-          {
-            "at": [-25.2, 4.75, 126.9],
-            "size": [0.4, 11.5, 7.2],
-            "color": "#7A553A"
-          },
-          {
-            "at": [-25, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-22, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-19, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-16, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-13, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-10, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-7, 10.5, 126.9],
-            "size": [0.14, 0.22, 7.2],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-16, 10.5, 130.5],
-            "size": [18, 0.2, 0.12],
-            "color": "#1E1A17",
-            "glowK": 0.05
-          },
-          {
-            "at": [-17.6, 4.6, 126.9],
-            "size": [3.4, 1.15, 0.72],
-            "color": "#D9CDBD"
-          },
-          {
-            "at": [-20.6, 6.9, 126.9],
-            "size": [1.15, 2.8, 0.72],
-            "color": "#D9CDBD"
-          },
-          {
-            "at": [-14.6, 7.6, 126.9],
-            "size": [0.95, 0.95, 0.72],
-            "color": "#CDBFAE"
-          },
-          {
-            "at": [-16.4, 8.4, 126.9],
-            "size": [0.95, 0.95, 0.72],
-            "color": "#CDBFAE"
-          },
-          {
-            "at": [-17.4, 6.6, 126.9],
-            "size": [1.4, 1.4, 0.42],
-            "color": "#C9BBA4"
-          },
-          {
-            "at": [-11.6, 5.4, 126.9],
-            "size": [2.6, 1.1, 0.72],
-            "color": "#D9CDBD"
-          },
-          {
-            "at": [-11.4, 7.3, 126.9],
-            "size": [1.1, 1.1, 0.42],
-            "color": "#C9BBA4"
-          },
-          {
-            "at": [-9.6, 8.6, 126.9],
-            "size": [0.95, 0.95, 0.72],
-            "color": "#CDBFAE"
-          }
-        ],
         "wide": {
           "p": {
-            "on": [-15.5, -0.4, 128.4]
+            "on": [-19.24, -1.53, 184.0]
           },
-          "t": [150, 32, 138.9],
-          "fov": 60,
-          "near": 0.3
+          "t": {
+            "on": [-32.24, -1.53, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
         },
         "tall": {
           "p": {
-            "on": [-15.5, -0.4, 128.4]
+            "on": [-19.24, -1.53, 184.0]
           },
-          "t": [150, 32, 152.9],
-          "fov": 84,
-          "near": 0.3
+          "t": {
+            "on": [-32.24, -1.53, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-1",
+        "unit": 1,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-16.9, -4.63, 184.0]
+          },
+          "t": {
+            "on": [-16.9, -17.63, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
         },
-        "card": {
-          "subtitle": {
-            "en": "Level 33 · Explore & relax",
-            "zh": "33 楼 · 亲子与休闲"
+        "tall": {
+          "p": {
+            "on": [-16.9, -4.63, 184.0]
           },
-          "title": {
-            "en": "Sky lounges on level 33",
-            "zh": "33 楼空中酒廊"
+          "t": {
+            "on": [-16.9, -17.63, 183.65]
           },
-          "desc": {
-            "en": "Family and sky lounges, sky bar, karaoke, reading lounge and a playland for the children.",
-            "zh": "家庭与空中酒廊、空中酒吧、卡拉OK、阅读室及儿童游乐场。"
-          }
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-4",
+        "unit": 4,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-13.41, 5.39, 184.0]
+          },
+          "t": {
+            "on": [-13.41, 18.39, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [-13.41, 5.39, 184.0]
+          },
+          "t": {
+            "on": [-13.41, 18.39, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-5",
+        "unit": 5,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-6.27, 9.39, 184.0]
+          },
+          "t": {
+            "on": [-6.27, 18.39, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [-6.27, 9.39, 184.0]
+          },
+          "t": {
+            "on": [-6.27, 18.39, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-6",
+        "unit": 6,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-3.5, 5.39, 184.0]
+          },
+          "t": {
+            "on": [-3.5, 18.39, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [-3.5, 5.39, 184.0]
+          },
+          "t": {
+            "on": [-3.5, 18.39, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-7",
+        "unit": 7,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [3.26, 5.39, 184.0]
+          },
+          "t": {
+            "on": [3.26, 18.39, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [3.26, 5.39, 184.0]
+          },
+          "t": {
+            "on": [3.26, 18.39, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-8",
+        "unit": 8,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [11.85, 9.39, 184.0]
+          },
+          "t": {
+            "on": [11.85, 18.39, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [11.85, 9.39, 184.0]
+          },
+          "t": {
+            "on": [11.85, 18.39, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-9",
+        "unit": 9,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [16.15, 4.97, 184.0]
+          },
+          "t": {
+            "on": [16.15, 17.97, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [16.15, 4.97, 184.0]
+          },
+          "t": {
+            "on": [16.15, 17.97, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-10",
+        "unit": 10,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [21.62, -5.09, 184.0]
+          },
+          "t": {
+            "on": [32.22, -5.09, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [21.62, -5.09, 184.0]
+          },
+          "t": {
+            "on": [32.22, -5.09, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-11",
+        "unit": 11,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [20.2, -4.8, 184.0]
+          },
+          "t": {
+            "on": [20.2, -17.8, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [20.2, -4.8, 184.0]
+          },
+          "t": {
+            "on": [20.2, -17.8, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
+        }
+      },
+      {
+        "id": "home-12",
+        "unit": 12,
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [11.69, -5.28, 184.0]
+          },
+          "t": {
+            "on": [11.69, -18.28, 183.65]
+          },
+          "fov": 66,
+          "near": 0.2
+        },
+        "tall": {
+          "p": {
+            "on": [11.69, -5.28, 184.0]
+          },
+          "t": {
+            "on": [11.69, -18.28, 183.65]
+          },
+          "fov": 74,
+          "near": 0.2
         }
       }
     ],
@@ -822,13 +907,81 @@
       },
       {
         "from": "tower",
-        "to": "lounge",
-        "seconds": 4
+        "to": "floor",
+        "seconds": 4,
+        "video": false
       },
       {
-        "from": "tower",
-        "to": "pool",
-        "seconds": 4
+        "from": "floor",
+        "to": "home-3",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-2",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-1",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-4",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-5",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-6",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-7",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-8",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-9",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-10",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-11",
+        "seconds": 4,
+        "video": false
+      },
+      {
+        "from": "floor",
+        "to": "home-12",
+        "seconds": 4,
+        "video": false
       }
     ],
     "intro": "skyline"

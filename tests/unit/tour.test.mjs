@@ -3,18 +3,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
+  TURN,
   anchor,
   cell,
+  centre,
   clipName,
+  coverFov,
   formatFor,
   links,
   points,
-  coverFov,
   readView,
   reel,
   route,
   scrub,
-  TURN,
 } from '../../src/map/core/tour.js';
 
 const CLIPS = [
@@ -113,6 +114,21 @@ test('the tour in site.config.json hangs together', { skip: !TOUR }, () => {
       if (p.to) assert.ok(route(TOUR.clips, s.id, p.to)?.length === 2, `${s.id}/${p.id}: a clip goes to ${p.to}`);
     }
   }
+  // every home on the cut-away floor is a home of the developer's plan, and the view inside it is that home's
+  const PLATE = JSON.parse(fs.readFileSync('public/map/plate.json', 'utf8'));
+  const units = new Set(PLATE.units.map((/** @type {{unit: number}} */ u) => u.unit));
+  for (const s of TOUR.scenes) {
+    if (s.unit != null) assert.ok(units.has(s.unit), `${s.id}: unit ${s.unit} is on the plan`);
+    for (const p of s.spots ?? []) {
+      if (p.unit == null) assert.ok(p.label, `${s.id}/${p.id} has a label`);
+      else {
+        assert.ok(units.has(p.unit), `${s.id}/${p.id}: unit ${p.unit} is on the plan`);
+        const inside = TOUR.scenes.find((/** @type {{id: string}} */ x) => x.id === p.to);
+        assert.equal(inside?.unit, p.unit, `${s.id}/${p.id} leads inside unit ${p.unit}`);
+      }
+    }
+    if (s.unit == null) assert.ok(s.title, `${s.id} has a title`);
+  }
   // the picture is labelled as an impression (CLAUDE.md: illustrative things are marked 示意)
   for (const l of Object.keys(TOUR.note)) assert.ok(TOUR.note[l].length > 0);
   assert.match(TOUR.note.zh ?? '', /示意/);
@@ -145,7 +161,8 @@ test('every photograph, clip and turn the tour can ask for is in public/tour', {
             if (!fs.existsSync(g)) missing.push(g);
           }
       }
-      for (const c of TOUR.clips)
+      // a clip not made yet (video: false) is a push into the pick on the page
+      for (const c of TOUR.clips.filter((/** @type {{video?: boolean}} */ c) => c.video !== false))
         for (const [a, b] of [
           [c.from, c.to],
           [c.to, c.from],
@@ -174,4 +191,16 @@ test('a drag across the picture runs the whole turn, and stops at its ends', () 
   assert.equal(scrub(TURN.frames - 1, 500, 1000), TURN.frames - 1);
   assert.equal(scrub(0, 500, 1000, -1), 0);
   assert.equal(scrub(TURN.frames - 1, 500, 1000, -1), Math.round((TURN.frames - 1) / 2));
+});
+
+test('the letter of a home sits in the middle of its outline', () => {
+  assert.deepEqual(
+    centre([
+      [0.2, 0.2],
+      [0.4, 0.2],
+      [0.4, 0.6],
+      [0.2, 0.6],
+    ]).map((v) => +v.toFixed(6)),
+    [0.3, 0.4],
+  );
 });
