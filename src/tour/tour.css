@@ -1,20 +1,33 @@
-/* The film tour (src/tour/tour.js): a full-screen photograph, the picks drawn on it, and a thin bar of controls. */
+/* Photo views (src/tour/tour.js): a photograph laid over the 3D canvas, under the map's labels and panels. It fades
+   in when the camera is where the photograph was taken and out as soon as the visitor moves. */
 .film {
   position: fixed;
   inset: 0;
-  z-index: 60;
   overflow: hidden;
   container-type: size;
-  background: #0d1b2a;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
   color: var(--ivory, #f5efe4);
   font-family: var(--font, system-ui, sans-serif);
   -webkit-tap-highlight-color: transparent;
 }
-.film[hidden] {
-  display: none;
+.film.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease;
 }
-body.film-open {
-  overflow: hidden;
+/* inside the building there is no live 3D to hand over to: the photograph takes the touches, the map's labels go */
+.film.is-room,
+.film.is-flying {
+  pointer-events: auto;
+}
+body.film-room #labels,
+body.film-on .lbl--mall {
+  visibility: hidden;
 }
 
 /* the picture fills the screen and keeps its shape (like object-fit: cover), so the outlines stay on it */
@@ -163,44 +176,39 @@ body.film-open {
   }
 }
 
-/* controls: a bar on top, the picks as buttons and the impression note at the bottom */
-.film-top,
-.film-bottom {
+/* the caption: what the view is, the impression note, and Back inside the building */
+.film-cap {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: max(20px, env(safe-area-inset-left));
+  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px max(16px, env(safe-area-inset-right)) 14px max(16px, env(safe-area-inset-left));
-  transition: opacity 0.4s;
-}
-.film-top {
-  top: 0;
-  padding-top: max(14px, env(safe-area-inset-top));
-  background: linear-gradient(rgba(13, 27, 42, 0.7), rgba(13, 27, 42, 0));
-}
-.film-bottom {
-  bottom: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  padding-top: 48px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-  background: linear-gradient(rgba(13, 27, 42, 0), rgba(13, 27, 42, 0.78));
+  gap: 6px;
+  max-width: min(380px, calc(100vw - 130px));
+  pointer-events: none;
+  transition: opacity 0.4s;
 }
-.film-gap {
-  flex: 1;
+.film-cap > * {
+  pointer-events: auto;
 }
 .film-title {
-  margin: 0 0 4px;
-  max-width: 34em;
-  font-size: clamp(18px, 2.2vw, 26px);
+  margin: 0;
+  font-size: clamp(16px, 1.8vw, 22px);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.01em;
   text-wrap: balance;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+.film-live {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(245, 239, 228, 0.85);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.film-live:empty {
+  display: none;
 }
 .film-btn {
   display: inline-flex;
@@ -228,14 +236,6 @@ body.film-open {
   font-size: 22px;
   line-height: 1;
   margin-top: -2px;
-}
-.film-x {
-  padding: 0;
-  font-size: 24px;
-}
-.film-play[aria-pressed='true'] {
-  background: var(--champagne, #e6cfa1);
-  color: #1a130b;
 }
 .film-btn:hover,
 .film-choice:hover {
@@ -299,33 +299,25 @@ body.film-open {
   white-space: nowrap;
 }
 
-/* while a clip plays, and in the automatic tour, the picture has the screen: only the title and the note stay */
+/* while a clip plays the picture has the screen: only the note stays */
 .film.is-flying .film-spots,
 .film.is-flying .film-tags,
 .film.is-flying .film-choices,
 .film.is-flying .film-title,
+.film.is-flying .film-live,
 .film.is-flying .film-back {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
 }
-.film.is-auto .film-choices,
-.film.is-auto .film-back,
-.film.is-auto .film-x {
-  opacity: 0;
-  pointer-events: none;
-}
-.film.is-auto .film-tag {
-  pointer-events: none;
-}
 
-/* the way in, first in the Explore row of the map */
+/* the way back to a photograph, first in the Explore row of the map */
 .film-entry i {
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 5px 0 5px 8px;
-  border-color: transparent transparent transparent currentColor;
+  width: 12px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(135deg, transparent 55%, currentColor 56%, currentColor 70%, transparent 71%);
 }
 
 @media (prefers-reduced-motion: reduce) {

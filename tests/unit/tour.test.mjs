@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { anchor, clipName, formatFor, links, points, readFilm, reel, route } from '../../src/map/core/tour.js';
+import { anchor, clipName, formatFor, links, points, coverFov, readView, reel, route } from '../../src/map/core/tour.js';
 
 const CLIPS = [
   { from: 'skyline', to: 'tower' },
@@ -68,12 +68,23 @@ test('clip names, outlines and label positions', () => {
   assert.ok(Math.abs(y - 0.35) < 1e-9);
 });
 
-test('#film addresses', () => {
-  assert.deepEqual(readFilm('#film'), { scene: null, auto: false });
-  assert.deepEqual(readFilm('#film=auto'), { scene: null, auto: true });
-  assert.deepEqual(readFilm('#film=pool'), { scene: 'pool', auto: false });
-  assert.equal(readFilm('#store=sky-pool-63a'), null);
-  assert.equal(readFilm(''), null);
+test('#view addresses', () => {
+  assert.deepEqual(readView('#view'), { scene: null, auto: false });
+  assert.deepEqual(readView('#view=auto'), { scene: null, auto: true });
+  assert.deepEqual(readView('#view=pool'), { scene: 'pool', auto: false });
+  assert.equal(readView('#store=sky-pool-63a'), null);
+  assert.equal(readView(''), null);
+});
+
+test('the camera matches a photograph shown edge to edge', () => {
+  // the same shape as the picture, or narrower: the height is all there
+  assert.equal(coverFov(34, 16 / 9, 16 / 9), 34);
+  assert.equal(coverFov(52, 9 / 16, 9 / 20), 52);
+  // wider: top and bottom are cropped, so the camera sees less height, and the half-angles keep their ratio
+  const f = coverFov(34, 16 / 9, 21 / 9);
+  assert.ok(f < 34 && f > 25);
+  const r = Math.PI / 360;
+  assert.ok(Math.abs(Math.tan(f * r) * (21 / 9) - Math.tan(34 * r) * (16 / 9)) < 1e-9);
 });
 
 const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;

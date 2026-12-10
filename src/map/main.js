@@ -45,6 +45,8 @@ if (TEST)
       far: Math.hypot(controls.target.x - HOME.t.x, controls.target.z - HOME.t.z),
     }),
   });
+// the photo views (src/tour) put the camera where a photograph was taken and notice when the visitor moves it
+/** @type {any} */ (window).__map = { S, camera, controls };
 document.documentElement.classList.add('is-ready');
 
 readHash(START_HASH);

@@ -114,14 +114,27 @@ export function anchor(poly, side = 'right', at = 0.5) {
 }
 
 /**
- * What a `#film` address asks for: null when it is not about the tour; else the scene to open (if one is named)
- * and whether the tour plays by itself (`#film=auto`).
+ * What a `#view` address asks for: null when it is not about the photo views; else the scene to show (if one is
+ * named) and whether the views play by themselves (`#view=auto`, for a screen recording).
  * @param {string} hash
  * @returns {{ scene: string | null, auto: boolean } | null}
  */
-export function readFilm(hash) {
+export function readView(hash) {
   const h = decodeURIComponent(hash.replace(/^#/, ''));
   const [k, v = ''] = h.split('=');
-  if (k !== 'film') return null;
+  if (k !== 'view') return null;
   return { scene: v && v !== 'auto' ? v : null, auto: v === 'auto' };
+}
+
+/**
+ * The camera's vertical field of view (degrees) that matches a photograph shown like object-fit: cover. A screen
+ * wider than the picture crops its top and bottom, so the camera sees less height; a narrower one crops the sides
+ * and the height stays.
+ * @param {number} fov the photograph's vertical field of view @param {number} pic its width / height
+ * @param {number} screen the screen's width / height
+ */
+export function coverFov(fov, pic, screen) {
+  if (screen <= pic) return fov;
+  const r = Math.PI / 180;
+  return (2 * Math.atan((Math.tan((fov * r) / 2) * pic) / screen)) / r;
 }

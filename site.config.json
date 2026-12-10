@@ -408,8 +408,8 @@
   "tour": {
     "night": 1,
     "label": {
-      "en": "Film tour",
-      "zh": "影片导览"
+      "en": "Photo view",
+      "zh": "实景视角"
     },
     "note": {
       "en": "Artist's impression, rendered by AI from the 3D model",

@@ -78,8 +78,9 @@ const plate = {
   outfile: 'public/map/plate.js',
   external: ['three', 'three/*'],
 };
-// the film tour, its own script (src/tour): of site.config.json it takes only the tour's words and choices (the 3D
-// cameras and sets are for scripts/tour/capture.mjs), and its stylesheet comes inside it
+// the photo views, their own script (src/tour): of site.config.json they take the tour's words and choices, and the
+// cameras of the views outside the building, where the map's own camera stands under the photograph (the sets and the
+// cameras inside are for scripts/tour/capture.mjs only); the stylesheet comes inside it
 const tour = {
   ...music,
   entryPoints: ['src/tour/tour.js'],
@@ -94,11 +95,20 @@ const tour = {
             label: t.label,
             note: t.note,
             start: t.start,
+            day: t.day,
             clips: t.clips.map((/** @type {{from: string, to: string}} */ c) => ({ from: c.from, to: c.to })),
             scenes: t.scenes.map((/** @type {any} */ s) => ({
               id: s.id,
               title: s.title,
               store: s.store,
+              hideMain: s.hideMain,
+              ...(s.hideMain
+                ? {}
+                : Object.fromEntries(
+                    ['wide', 'tall']
+                      .filter((k) => s[k])
+                      .map((k) => [k, { p: s[k].p, t: s[k].t, fov: s[k].fov }]),
+                  )),
               spots: s.spots?.map((/** @type {any} */ p) => ({
                 id: p.id,
                 to: p.to,

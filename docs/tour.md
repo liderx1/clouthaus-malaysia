@@ -1,8 +1,11 @@
-# Film tour
+# Photo views
 
-A few photographs of the building, joined by short camera flights. The visitor picks one thing on each photograph:
-its outline comes from the 3D model, so it sits on the right part of the picture. The pick plays a clip to the next
-scene, or opens that home type or facility on the 3D map. The method follows Omnya Lab's "3D AI Mastery" guide:
+The 3D map wears photographs. Each one is taken from the 3D model at a fixed camera, so the map puts its own camera
+exactly there and shows the picture over the 3D. The map's labels stay on top and line up with it. A drag, a zoom or
+any flight hands the view back to the live 3D from the same spot. The visitor picks one thing on each photograph:
+its outline comes from the 3D model, so it sits on the right part of the picture. The pick plays a short clip to the
+next view, or opens that home type or facility on the 3D map. Views inside the building are photographs only, with
+Back. The method follows Omnya Lab's "3D AI Mastery" guide:
 the 3D model in real metres fixes every camera and every outline, and AI only adds materials and light.
 
 Every picture is an artist's impression and is labelled that way on screen (`tour.note`, 示意). None of it shows
@@ -89,16 +92,21 @@ Encode every clip for the web as H.264, `yuv420p`, `+faststart`, with no audio t
 
 ### 4. In the site
 
-The tour has its own chip, first in the map's Explore row. It also opens from an address:
+The site opens on the first view's photograph, over the 3D map at the same camera (not with `?test`, and not when the
+address asks for something, such as `#store=…`). The camera's field of view is set so the picture and the 3D line up
+on any screen shape (`coverFov` in `src/map/core/tour.js`); it eases back to the map's own after the photograph goes.
+The map gives the photo views its camera as `window.__map` (`src/map/main.js`).
 
-- `#film` opens the first scene.
-- `#film=<scene>` opens that scene.
-- `#film=auto` plays the whole tour by itself for a screen recording. It lights each pick before its clip, and stops
-  on the last scene with `data-done` set on `.film`.
+- A drag, a zoom, a tap on a home type or Reset view: the photograph fades and the 3D carries on from that view.
+- *Photo view*, first in the Explore row: flies the 3D camera to the nearest outside view, then shows its photograph.
+- `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording (it stops
+  on the last one with `data-done` set on `.film`).
+- By day the day pictures are shown when `tour.day` is `true` (`<scene>-<fmt>-day.webp`,
+  `<from>-<to>-<fmt>-day.mp4`); otherwise the dusk set is used both day and night.
 
-The 3D map pauses while the tour is open. It holds the page's animation frames, so a browser script that waits on
-the open tour must poll on a timer (`polling: 100` in Puppeteer), not on animation frames. With reduced motion, clips
-are replaced by cross-fades. If a clip has not loaded, the photograph takes over.
+The map rests while a photograph covers it: its animation frames are held until the visitor does something. A
+browser script that waits on a photograph must poll on a timer (`polling: 100` in Puppeteer), not on animation
+frames. With reduced motion, clips are replaced by cross-fades. If a clip has not loaded, the photograph takes over.
 
 ### 5. A video for social posts
 
@@ -108,7 +116,7 @@ node scripts/tour/reel.mjs --fmt=wide    # 16:9 → .capture/reel-wide-en.mp4
 node scripts/tour/reel.mjs --lang=zh     # in another of the site's languages
 ```
 
-The script plays the same route as `#film=auto`. It holds each scene, lights the pick that leads on, then flies
+The script plays the same route as `#view=auto`. It holds each scene, lights the pick that leads on, then flies
 there. The held pictures are screenshots of the tour page, so the outlines, labels and the artist's-impression note
 are what visitors see. The note stays on during the clips. It needs the site running, ffmpeg and Chrome.
 
@@ -116,6 +124,6 @@ are what visitors see. The note stays on during the clips. It needs the site run
 
 - `npm test`: the tour logic, and that the config hangs together (every pick leads somewhere, every scene can be
   reached, every pick has an outline in both formats).
-- `node tests/e2e/sweep.mjs --local-map`, and with `--phone`: opens the tour and checks that every pick is on the
-  screen and at least 44 px tall. It plays one clip, then checks Back and Escape, and that the map stops and starts
-  again.
+- `node tests/e2e/sweep.mjs --local-map`, and with `--phone`: opens `#view` and checks that every pick is on the
+  screen and at least 44 px tall. It plays a clip to the next view and one into a room, checks Back, that the map
+  rests under a photograph, and that a drag hands the view back to the live 3D.

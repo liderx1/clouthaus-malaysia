@@ -385,89 +385,111 @@ try {
       await p.click(`[data-lang="${site.langs[0]}"]`);
     }
   }
-  // the film tour (src/tour): opens from its chip, every pick sits on the screen with a thumb-sized target, a pick plays
-  // its clip to the next scene, Back and Escape work, the impression note is on every picture, and the 3D map rests
-  // while the tour covers it and runs again after
+  // photo views (src/tour): a photograph over the map at the camera it was taken from. It is labelled as an
+  // impression, every pick sits on the screen with a thumb-sized target, a pick plays its clip to the next view, Back
+  // leads out of a room, the map rests under a photograph, and a drag hands the view back to the live 3D
   const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
   if (TOUR?.scenes?.length) {
     await fresh();
     const entry = await p.$('.film-entry');
     const box = entry && (await entry.boundingBox());
-    if (!box || box.width < 1) errors.push('film tour: no way in on the map');
+    if (!box || box.width < 1) errors.push('photo view: no way back to it on the map');
+    await p.evaluate(() => (location.hash = '#view'));
+    // the map rests under a photograph (its animation frames are held), so every wait polls on a timer
+    const on = (/** @type {string} */ id) =>
+      p
+        .waitForFunction(
+          (to) =>
+            location.hash === `#view=${to}` &&
+            !!document.querySelector('.film.is-on:not(.is-flying)') &&
+            /** @type {HTMLImageElement} */ (document.querySelector('.film-still'))?.naturalWidth > 0,
+          { timeout: 40000, polling: 100 },
+          id,
+        )
+        .then(() => true)
+        .catch(() => false);
+    if (!(await on(TOUR.start))) errors.push('photo view: #view does not show the first photograph');
     else {
-      await p.$eval('[data-tab="go"]', (t) => /** @type {HTMLElement} */ (t).click());
-      await p.$eval('.film-entry', (e) => /** @type {HTMLElement} */ (e).click());
-      // the tour holds animation frames while it is open (the map pauses), so every wait polls on a timer
-      await p.waitForFunction(() => document.querySelector('.film-still')?.naturalWidth > 0, {
-        timeout: 30000,
-        polling: 100,
-      });
-      await wait(2200);
+      await wait(3000);
       const f0 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
       await wait(1200);
       if ((await p.evaluate(() => window.__mapFrames?.() ?? 0)) > f0 + 1)
-        errors.push('film tour: the 3D map keeps drawing behind it');
-      const look = await p.evaluate(() => {
-        const r = (/** @type {Element} */ e) => e.getBoundingClientRect();
-        const shown = [...document.querySelectorAll('.film-tag:not([hidden]), .film-choice:not([hidden])')];
-        return {
-          note: document.querySelector('.film-note')?.textContent ?? '',
-          title: document.querySelector('.film-title')?.textContent ?? '',
-          picks: shown.length,
-          off: shown.filter((e) => r(e).left < 0 || r(e).right > innerWidth + 1 || r(e).bottom > innerHeight + 1)
-            .length,
-          small: [...document.querySelectorAll('.film-choice:not([hidden]), .film-btn:not([hidden])')].filter(
-            (e) => r(e).height < 43.5,
-          ).length,
-        };
-      });
-      if (!look.note.trim()) errors.push('film tour: the picture is not labelled as an impression');
-      if (!look.title.trim()) errors.push('film tour: no scene title');
-      if (!look.picks) errors.push('film tour: nothing to choose on the first scene');
-      if (look.off) errors.push(`film tour: ${look.off} pick(s) off the screen`);
-      if (look.small) errors.push(`film tour: ${look.small} button(s) smaller than a thumb`);
-      await p.screenshot({ path: path.join(OUT, `${tag}_film-start.png`) });
-      shots.push('film-start');
-      // the first pick that leads to another scene
-      const go = TOUR.scenes
-        .find((/** @type {any} */ s) => s.id === TOUR.start)
-        ?.spots?.find((/** @type {any} */ x) => x.to);
-      if (go) {
-        await p.evaluate((id) => {
+        errors.push('photo view: the 3D map keeps drawing under the photograph');
+      const look = () =>
+        p.evaluate(() => {
+          const r = (/** @type {Element} */ e) => e.getBoundingClientRect();
+          const shown = [...document.querySelectorAll('.film-tag:not([hidden]), .film-choice:not([hidden])')];
+          return {
+            note: document.querySelector('.film-note')?.textContent ?? '',
+            title: document.querySelector('.film-title')?.textContent ?? '',
+            picks: shown.length,
+            off: shown.filter((e) => r(e).left < 0 || r(e).right > innerWidth + 1 || r(e).bottom > innerHeight + 1)
+              .length,
+            small: [...document.querySelectorAll('.film-choice:not([hidden]), .film-btn:not([hidden])')].filter(
+              (e) => r(e).height < 43.5,
+            ).length,
+          };
+        });
+      const check = async (/** @type {string} */ id) => {
+        const l = await look();
+        if (!l.note.trim()) errors.push(`photo view ${id}: not labelled as an impression`);
+        if (!l.title.trim()) errors.push(`photo view ${id}: no title`);
+        if (l.off) errors.push(`photo view ${id}: ${l.off} pick(s) off the screen`);
+        if (l.small) errors.push(`photo view ${id}: ${l.small} button(s) smaller than a thumb`);
+        return l;
+      };
+      if (!(await check(TOUR.start)).picks) errors.push('photo view: nothing to choose on the first photograph');
+      await p.screenshot({ path: path.join(OUT, `${tag}_view-${TOUR.start}.png`) });
+      shots.push(`view-${TOUR.start}`);
+      const pick = (/** @type {string} */ id) =>
+        p.evaluate((x) => {
           const e = /** @type {HTMLElement | null} */ (
             document.querySelector(
-              `.film-tag:not([hidden]):not(.is-dot)[data-spot="${id}"], .film-choice:not([hidden])[data-spot="${id}"], .film-tag:not([hidden])[data-spot="${id}"]`,
+              `.film-tag:not([hidden]):not(.is-dot)[data-spot="${x}"], .film-choice:not([hidden])[data-spot="${x}"], .film-tag:not([hidden])[data-spot="${x}"]`,
             )
           );
           e?.click();
-        }, go.id);
-        await p
-          .waitForFunction(
-            (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
-            { timeout: 40000, polling: 100 },
-            go.to,
-          )
-          .catch(() => errors.push(`film tour: the pick "${go.id}" did not lead to ${go.to}`));
-        await wait(2200);
-        await p.screenshot({ path: path.join(OUT, `${tag}_film-${go.to}.png`) });
-        shots.push(`film-${go.to}`);
-        await p.click('.film-back');
-        await p
-          .waitForFunction(
-            (to) => location.hash === `#film=${to}` && !document.querySelector('.film.is-flying'),
-            { timeout: 40000, polling: 100 },
-            TOUR.start,
-          )
-          .catch(() => errors.push('film tour: Back did not return'));
+        }, id);
+      const scene = (/** @type {string} */ id) => TOUR.scenes.find((/** @type {any} */ s) => s.id === id);
+      // the first pick that leads on, then from there the first one into a room inside the building, and Back
+      const go = scene(TOUR.start)?.spots?.find((/** @type {any} */ x) => x.to);
+      if (go) {
+        await pick(go.id);
+        if (!(await on(go.to))) errors.push(`photo view: the pick "${go.id}" did not lead to ${go.to}`);
+        else {
+          await wait(1500);
+          await check(go.to);
+          await p.screenshot({ path: path.join(OUT, `${tag}_view-${go.to}.png`) });
+          shots.push(`view-${go.to}`);
+          const room = scene(go.to)?.spots?.find((/** @type {any} */ x) => x.to && scene(x.to)?.hideMain);
+          if (room) {
+            await pick(room.id);
+            if (!(await on(room.to))) errors.push(`photo view: the pick "${room.id}" did not lead to ${room.to}`);
+            else {
+              await wait(1500);
+              await check(room.to);
+              await p.screenshot({ path: path.join(OUT, `${tag}_view-${room.to}.png`) });
+              shots.push(`view-${room.to}`);
+              await p.click('.film-back');
+              if (!(await on(go.to))) errors.push('photo view: Back did not lead out of the room');
+            }
+          }
+        }
       }
-      await p.keyboard.press('Escape');
-      await wait(400);
-      if (!(await p.$eval('.film', (e) => /** @type {HTMLElement} */ (e).hidden)))
-        errors.push('film tour: Escape does not close it');
+      // a drag on the map: the photograph gives way and the 3D runs again
+      await wait(800);
+      const cx = W / 2,
+        cy = H * 0.35;
+      await p.mouse.move(cx, cy);
+      await p.mouse.down();
+      for (let i = 1; i <= 8; i++) await p.mouse.move(cx + i * 15, cy, { steps: 2 });
+      await p.mouse.up();
+      await wait(1500);
+      if (await p.$('.film.is-on')) errors.push('photo view: a drag does not hand the view to the 3D map');
       const f1 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
       await wait(1500);
       if ((await p.evaluate(() => window.__mapFrames?.() ?? 0)) <= f1)
-        errors.push('film tour: the 3D map did not start again');
+        errors.push('photo view: the 3D map did not start again');
     }
   }
   console.log(`${shots.length} states checked (${W}×${H}), screenshots in ${OUT}`);
