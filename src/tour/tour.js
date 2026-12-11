@@ -51,6 +51,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
     back: 'Back',
     open: 'See it on the 3D map',
     rooms: 'Rooms',
+    overview: 'Overview',
     turn: 'Drag to look around',
     close: 'Close',
     yours: 'Your home',
@@ -70,6 +71,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
     back: '返回',
     open: '在 3D 地图中查看',
     rooms: '房间',
+    overview: '总览',
     turn: '拖动环顾四周',
     close: '关闭',
     yours: '你的家',
@@ -89,6 +91,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
     back: '返回',
     open: '在 3D 地圖中查看',
     rooms: '房間',
+    overview: '總覽',
     turn: '拖曳環顧四周',
     close: '關閉',
     yours: '你的家',
@@ -108,6 +111,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
     back: 'Kembali',
     open: 'Lihat pada peta 3D',
     rooms: 'Bilik',
+    overview: 'Gambaran',
     turn: 'Seret untuk melihat sekeliling',
     close: 'Tutup',
     yours: 'Rumah anda',
@@ -405,7 +409,8 @@ function start(tour) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'film-rm';
-      b.textContent = roomName(r.room);
+      // a home's first view has no room of its own: it is the overview, so it never repeats the name of a room
+      b.textContent = r.room ? roomName(r.room) : ui('overview');
       b.setAttribute('aria-current', String(r.id === scene));
       b.addEventListener('click', () => r.id !== scene && !busy && fly(r.id, false));
       roomsNav.append(b);
