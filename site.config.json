@@ -875,6 +875,34 @@
         }
       },
       {
+        "id": "home-4-bed",
+        "unit": 4,
+        "room": "bed",
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-13.49, 7.59, 183.9]
+          },
+          "t": {
+            "on": [-11.62, 12.22, 183.65]
+          },
+          "near": 0.2,
+          "fov": 72
+        },
+        "tall": {
+          "p": {
+            "on": [-13.49, 7.59, 183.9]
+          },
+          "t": {
+            "on": [-11.62, 12.22, 183.65]
+          },
+          "near": 0.2,
+          "fov": 86
+        }
+      },
+      {
         "id": "home-5",
         "unit": 5,
         "cutaway": 48,
@@ -1166,6 +1194,12 @@
       {
         "from": "home-4",
         "to": "home-4-living",
+        "seconds": 2,
+        "video": false
+      },
+      {
+        "from": "home-4",
+        "to": "home-4-bed",
         "seconds": 2,
         "video": false
       },
