@@ -109,6 +109,7 @@ const tour = {
               titleDay: s.titleDay,
               eyebrow: s.eyebrow,
               unit: s.unit,
+              room: s.room,
               cut: s.cutaway != null && !s.inside,
               store: s.store,
               hideMain: s.hideMain,
