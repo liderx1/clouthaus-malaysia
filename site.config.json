@@ -625,6 +625,34 @@
         }
       },
       {
+        "id": "home-2-living",
+        "unit": 2,
+        "room": "living",
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-19, -2.69, 183.9]
+          },
+          "t": {
+            "on": [-25.93, -1.53, 183.65]
+          },
+          "near": 0.2,
+          "fov": 72
+        },
+        "tall": {
+          "p": {
+            "on": [-19, -2.69, 183.9]
+          },
+          "t": {
+            "on": [-25.93, -1.53, 183.65]
+          },
+          "near": 0.2,
+          "fov": 86
+        }
+      },
+      {
         "id": "home-1",
         "unit": 1,
         "cutaway": 48,
@@ -674,6 +702,34 @@
           },
           "t": {
             "on": [-16.9, -12.13, 183.65]
+          },
+          "near": 0.2,
+          "fov": 86
+        }
+      },
+      {
+        "id": "home-1-master",
+        "unit": 1,
+        "room": "master",
+        "cutaway": 48,
+        "inside": true,
+        "hideMain": true,
+        "wide": {
+          "p": {
+            "on": [-21.78, -6.79, 183.9]
+          },
+          "t": {
+            "on": [-25.93, -4.99, 183.65]
+          },
+          "near": 0.2,
+          "fov": 72
+        },
+        "tall": {
+          "p": {
+            "on": [-21.78, -6.79, 183.9]
+          },
+          "t": {
+            "on": [-25.93, -4.99, 183.65]
           },
           "near": 0.2,
           "fov": 86
@@ -948,6 +1004,12 @@
         "video": false
       },
       {
+        "from": "home-2",
+        "to": "home-2-living",
+        "seconds": 2,
+        "video": false
+      },
+      {
         "from": "floor",
         "to": "home-1",
         "seconds": 4,
@@ -956,6 +1018,12 @@
       {
         "from": "home-1",
         "to": "home-1-living",
+        "seconds": 2,
+        "video": false
+      },
+      {
+        "from": "home-1",
+        "to": "home-1-master",
         "seconds": 2,
         "video": false
       },
