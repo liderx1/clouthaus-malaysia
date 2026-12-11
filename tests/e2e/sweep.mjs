@@ -393,6 +393,7 @@ try {
   // leads into that home, its rooms are a row of thumb-sized buttons that each open their picture, and Pick
   // another home leads out of it
   const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
+  const TOUR_NOTE = !!TOUR?.note;
   if (TOUR?.scenes?.length) {
     await fresh();
     await p.evaluate(() => (location.hash = '#view'));
@@ -436,7 +437,7 @@ try {
         });
       const check = async (/** @type {string} */ id) => {
         const l = await look();
-        if (!l.note.trim()) errors.push(`tour ${id}: not labelled as an impression`);
+        if (TOUR_NOTE && !l.note.trim()) errors.push(`tour ${id}: the note set in site.config.json is missing`);
         if (!l.title.trim()) errors.push(`tour ${id}: no title`);
         if (l.off) errors.push(`tour ${id}: ${l.off} pick(s) off the screen`);
         if (l.small) errors.push(`tour ${id}: ${l.small} button(s) smaller than a thumb`);

@@ -348,7 +348,7 @@
   },
   "aboutImage": {
     "src": "/images/clouthaus-facade.jpg",
-    "alt": "CloutHaus Residences and Paradox Hotel towers, architectural render (artist's impression)"
+    "alt": "CloutHaus Residences and Paradox Hotel towers, architectural render"
   },
   "names": {
     "Ampang Park": {
@@ -411,10 +411,6 @@
     "label": {
       "en": "Photoreal tour",
       "zh": "实景导览"
-    },
-    "note": {
-      "en": "Artist's impression",
-      "zh": "示意图"
     },
     "start": "floor",
     "scenes": [

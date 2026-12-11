@@ -12,7 +12,7 @@ every outline, and AI only adds materials and light. The grey model is never wha
   has the facts, the floor plan, and _Pick another home_.
 - _Map & directions_ hands over to the live 3D map at the same view; the map's Explore row has the way back.
 
-Every picture is an artist's impression and is labelled that way on screen (`tour.note`, 示意). None of it shows
+Every picture is an artist's impression. A site can say so on screen with `tour.note` (示意); CloutHaus leaves it out at the client's request. None of it shows
 real interiors or finished works. The cards only repeat facts from the site's content (`seed/content/features.json`).
 
 ## What is where

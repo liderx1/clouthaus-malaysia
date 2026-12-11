@@ -9,7 +9,7 @@
 //   the pick flies into it and the visitor stands inside the one they chose, looking at its own view.
 // - Inside, the home is shown room by room (living, kitchen, bedroom, bathroom), each its own photograph from its own
 //   3D camera (scripts/tour/rooms.mjs), the view out of every window the one that side of the tower really has.
-// Every picture is labelled as an artist's impression. The method: docs/tour.md.
+// A site can label every picture with a note (tour.note), e.g. an artist's impression. The method: docs/tour.md.
 // `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording.
 // Bundled on its own into public/map/tour.js (scripts/build-map.mjs).
 import SITE from '../../site.config.json';
@@ -35,7 +35,7 @@ import {
 /** @typedef {{ p: number[] | { on: number[] }, t: number[], fov: number }} Cam */
 /** @typedef {{ mode?: 'orbit' | 'look', deg: number }} Turn */
 /** @typedef {{ id: string, title?: Text, titleDay?: Text, eyebrow?: Text, store?: string, hideMain?: boolean, cut?: boolean, unit?: number, room?: string, spots?: Spot[], card?: Card, turn?: Turn, wide: Cam, tall?: Cam }} Scene */
-/** @typedef {{ label: Text, note: Text, start: string, intro?: string, day?: boolean, plate?: string, scenes: Scene[], clips: { from: string, to: string, video?: boolean }[] }} Tour */
+/** @typedef {{ label: Text, note?: Text, start: string, intro?: string, day?: boolean, plate?: string, scenes: Scene[], clips: { from: string, to: string, video?: boolean }[] }} Tour */
 /** @typedef {{ sqft: number, m2: number, bed: number, bath: number, homes: number, levels: string, side: Text, plan?: string }} HomeType */
 /** @typedef {{ S: any, camera: any, controls: any }} Map3D */
 
@@ -415,7 +415,8 @@ function start(tour) {
     title.textContent = h ? ui('inside').replace('{t}', h.name) : t((set() && s.titleDay) || s.title);
     eyebrow.textContent = h ? `${h.where} · ${h.side}` : t(s.eyebrow);
     eyebrow.hidden = !eyebrow.textContent;
-    note.textContent = t(tour.note);
+    note.textContent = tour.note ? t(tour.note) : '';
+    note.hidden = !note.textContent;
     /** @type {HTMLElement} */ (hint.lastChild).textContent = s.turn ? ui('turn') : '';
     hint.hidden = !s.turn;
     back.hidden = scene === tour.start || scene === tour.intro;

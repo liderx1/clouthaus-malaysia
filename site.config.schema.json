@@ -512,7 +512,7 @@
     "tour": {
       "type": "object",
       "description": "The photoreal tour (src/tour, docs/tour.md): photoreal stills made from fixed 3D cameras (scripts/tour/capture.mjs), joined by short clips, with one thing to choose: a home on the cut-away floor. Its media live in public/tour: <scene>-<wide|tall>.webp and <from>-<to>-<wide|tall>.mp4 (both directions).",
-      "required": ["label", "note", "start", "scenes"],
+      "required": ["label", "start", "scenes"],
       "properties": {
         "night": {
           "type": "number",
@@ -533,7 +533,7 @@
         },
         "note": {
           "type": "object",
-          "description": "The line on every picture saying it is an artist's impression (示意)",
+          "description": "Optional line shown on every picture, e.g. that it is an artist's impression (示意). Leave it out for no line",
           "additionalProperties": {
             "type": "string"
           }
