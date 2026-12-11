@@ -29,8 +29,18 @@
 }
 body:not(.is-night) { --veil: rgba(16, 11, 7, .46); --veil-chip: rgba(16, 11, 7, .36); --veil-label: rgba(16, 11, 7, .58); }
 html, body, .is-night { background: #0B0805; color: var(--ivory); }
-.preload { background: radial-gradient(60% 45% at 50% 42%, #3B2C1B 0%, #120D08 60%, #070504 100%); }
-.preload b { background: var(--champagne); }
+.preload { background: radial-gradient(70% 55% at 50% 46%, #2A1F14 0%, #110C07 58%, #050403 100%); gap: 30px; }
+/* the wordmark, large, in champagne gold with a slow light passing over it (the logo itself is the mask) */
+.preload img { opacity: 0; position: absolute; }
+.preload::before { content: ""; display: block; width: min(80vw, 620px); aspect-ratio: 640 / 150;
+  background: linear-gradient(105deg, #A9844E 0%, #D9BC85 30%, #FFF4DA 46%, #F2DDB0 52%, #D9BC85 66%, #A9844E 100%) 0 0 / 260% 100%;
+  -webkit-mask: url(/images/logo.svg) center / contain no-repeat; mask: url(/images/logo.svg) center / contain no-repeat;
+  animation: plIn 1.4s cubic-bezier(.2, .7, .2, 1) both, plFoil 3.2s 0.4s ease-in-out infinite; }
+.preload i { width: min(46vw, 260px); height: 1px; background: rgba(230, 207, 161, .18); animation: plIn 1.4s .3s both; }
+.preload b { background: linear-gradient(90deg, transparent, var(--champagne), transparent); width: 45%; }
+@keyframes plIn { from { opacity: 0; transform: translateY(8px); letter-spacing: .02em; } }
+@keyframes plFoil { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .preload::before { animation: none; } }
 
 /* nothing on the page is outlined: frames, buttons, labels, logo, panel and cards are shapes of light and shade */
 .langs, .chip, #daynight, .open, .notice, .compass, .dock, .route-note, .ui-toggle, .card, .toast, .brand,

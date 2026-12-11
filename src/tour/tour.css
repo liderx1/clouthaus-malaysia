@@ -29,6 +29,20 @@ body.film-on .top {
 body.film-on #labels {
   visibility: hidden;
 }
+/* over the tour the header keeps the name, the sound and the language only */
+body.film-on #notice,
+body.film-on #open,
+body.film-on #daynight {
+  display: none !important;
+}
+body.film-on .langs {
+  flex: none;
+}
+body.film-on .langs button {
+  white-space: nowrap;
+  min-width: 44px;
+  min-height: 36px;
+}
 
 /* the picture fills the screen and keeps its shape (like object-fit: cover), so the outlines stay on it */
 .film-frame {
@@ -80,10 +94,19 @@ body.film-on #labels {
 }
 .film-next {
   opacity: 0;
-  transition: opacity 0.7s ease;
+  transform: scale(1.035);
 }
 .film-next.is-on {
   opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* the moment the next picture becomes the picture: nothing moves */
+.film.is-swap .film-still,
+.film.is-swap .film-next {
+  transition: none !important;
 }
 .film-clip {
   opacity: 0;
@@ -385,8 +408,8 @@ body.film-on #labels {
 
 /* no clip yet: a push into the pick while the next picture dissolves in */
 .film-still.is-push {
-  transform: scale(2.6);
-  transition: transform 1.35s cubic-bezier(0.55, 0, 0.35, 1);
+  transform: scale(1.12);
+  transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 @keyframes film-in {
   from {
@@ -617,18 +640,50 @@ body.film-on #labels {
   display: none;
 }
 
-/* the live 3D map, for the way there */
-.film-map {
+/* a home's rooms, above the pill */
+.film-rooms {
   position: absolute;
-  left: max(20px, env(safe-area-inset-left));
-  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 16, 12, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  animation: film-up 0.45s ease both;
 }
-.film-map i {
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid currentColor;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg) scale(0.9);
+.film-rooms[hidden] {
+  display: none;
+}
+.film-rm {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(245, 239, 228, 0.82);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.film-rm:hover {
+  color: #fff;
+}
+.film-rm[aria-current='true'] {
+  background: var(--champagne, #e6cfa1);
+  color: #1a130b;
 }
 
 /* phones held upright: the floors along the bottom, the card above them, the map button under the header */
@@ -638,22 +693,6 @@ body.film-on #labels {
     width: auto;
     right: 12px;
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
-  }
-  .film-map {
-    left: auto;
-    right: 12px;
-    bottom: auto;
-    top: calc(max(16px, env(safe-area-inset-top)) + 58px);
-    padding: 0;
-    width: 44px;
-  }
-  .film-map span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .film-cap {
     width: calc(100vw - 40px);
@@ -698,6 +737,7 @@ body.film-on #labels {
 .film.is-flying .film-back,
 .film.is-flying .film-eyebrow,
 .film.is-flying .film-pick,
+.film.is-flying .film-rooms,
 .film.is-flying .film-card {
   opacity: 0;
   pointer-events: none;

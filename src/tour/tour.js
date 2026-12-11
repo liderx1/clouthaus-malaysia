@@ -7,7 +7,8 @@
 // - One thing to choose: a home on the typical floor, the tower cut open above it. Each home is painted on the photo
 //   from the 3D (its outline, src/tour/spots.json), with its facts from the developer's plan (public/map/plate.json);
 //   the pick flies into it and the visitor stands inside the one they chose, looking at its own view.
-// - "Map & directions" hands over to the live 3D map, at the same view; the map's Explore row has the way back.
+// - Inside, the home is shown room by room (living, kitchen, bedroom, bathroom), each its own photograph from its own
+//   3D camera (scripts/tour/rooms.mjs), the view out of every window the one that side of the tower really has.
 // Every picture is labelled as an artist's impression. The method: docs/tour.md.
 // `#view` opens the first view, `#view=<scene>` a view, `#view=auto` plays them all for a screen recording.
 // Bundled on its own into public/map/tour.js (scripts/build-map.mjs).
@@ -33,7 +34,7 @@ import {
 /** @typedef {{ id: string, to?: string, store?: string, label?: Text, floor?: string, card?: Card, side?: 'left' | 'right', at?: number, unit?: number }} Spot */
 /** @typedef {{ p: number[] | { on: number[] }, t: number[], fov: number }} Cam */
 /** @typedef {{ mode?: 'orbit' | 'look', deg: number }} Turn */
-/** @typedef {{ id: string, title?: Text, titleDay?: Text, eyebrow?: Text, store?: string, hideMain?: boolean, cut?: boolean, unit?: number, spots?: Spot[], card?: Card, turn?: Turn, wide: Cam, tall?: Cam }} Scene */
+/** @typedef {{ id: string, title?: Text, titleDay?: Text, eyebrow?: Text, store?: string, hideMain?: boolean, cut?: boolean, unit?: number, room?: string, spots?: Spot[], card?: Card, turn?: Turn, wide: Cam, tall?: Cam }} Scene */
 /** @typedef {{ label: Text, note: Text, start: string, intro?: string, day?: boolean, plate?: string, scenes: Scene[], clips: { from: string, to: string, video?: boolean }[] }} Tour */
 /** @typedef {{ sqft: number, m2: number, bed: number, bath: number, homes: number, levels: string, side: Text, plan?: string }} HomeType */
 /** @typedef {{ S: any, camera: any, controls: any }} Map3D */
@@ -49,7 +50,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
   en: {
     back: 'Back',
     open: 'See it on the 3D map',
-    map: 'Map & directions',
+    rooms: 'Rooms',
     turn: 'Drag to look around',
     close: 'Close',
     yours: 'Your home',
@@ -68,7 +69,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
   zh: {
     back: '返回',
     open: '在 3D 地图中查看',
-    map: '地图与交通',
+    rooms: '房间',
     turn: '拖动环顾四周',
     close: '关闭',
     yours: '你的家',
@@ -87,7 +88,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
   'zh-TW': {
     back: '返回',
     open: '在 3D 地圖中查看',
-    map: '地圖與交通',
+    rooms: '房間',
     turn: '拖曳環顧四周',
     close: '關閉',
     yours: '你的家',
@@ -106,7 +107,7 @@ const UI = /** @type {Record<string, Record<string, string>>} */ ({
   ms: {
     back: 'Kembali',
     open: 'Lihat pada peta 3D',
-    map: 'Peta & arah',
+    rooms: 'Bilik',
     turn: 'Seret untuk melihat sekeliling',
     close: 'Tutup',
     yours: 'Rumah anda',
@@ -180,6 +181,7 @@ function start(tour) {
       <p class="film-hint"><i aria-hidden="true"></i><span></span></p>
     </div>
     <div class="film-tip" hidden><b></b><span></span><small></small></div>
+    <nav class="film-rooms" hidden></nav>
     <div class="film-pick" hidden>
       <i class="film-pick-n" aria-hidden="true">1</i>
       <p><small></small><b></b></p>
@@ -196,8 +198,7 @@ function start(tour) {
       <h2 class="film-card-title"></h2>
       <p class="film-card-desc"></p>
       <button class="film-choice film-choice--open film-card-go" type="button"></button>
-    </section>
-    <button class="film-btn film-map" type="button"><i aria-hidden="true"></i><span class="film-t" data-k="map"></span></button>`;
+    </section>`;
   document.body.append(el);
   const $ = (/** @type {string} */ s) => /** @type {HTMLElement} */ (el.querySelector(s));
   const frame = $('.film-frame'),
@@ -213,6 +214,7 @@ function start(tour) {
     eyebrow = $('.film-eyebrow'),
     tip = $('.film-tip'),
     pill = $('.film-pick'),
+    roomsNav = $('.film-rooms'),
     plan = $('.film-plan'),
     card = $('.film-card');
 
@@ -236,7 +238,7 @@ function start(tour) {
     tour.clips.some((c) => ((c.from === a && c.to === b) || (c.from === b && c.to === a)) && c.video !== false);
 
   // ---- the homes: their facts from the developer's plan of the typical floor ----
-  /** @type {{ units: { unit: number, types: string[] }[], types: Record<string, HomeType> } | null} */
+  /** @type {{ units: { unit: number, types: string[] }[], types: Record<string, HomeType>, names?: Record<string, string[]> } | null} */
   let PLATE = null;
   const plateReady = tour.plate
     ? fetch(tour.plate)
@@ -265,6 +267,26 @@ function start(tour) {
       where: `${ui('unit')} ${n} · ${ui('levels')} ${ty.levels}`,
       plan: ty.plan,
     };
+  };
+  // ---- a home's rooms: the scenes of one unit, in the order the config lists them ----
+  const roomsOf = (/** @type {number} */ n) => tour.scenes.filter((x) => x.unit === n);
+  const roomName = (/** @type {string | undefined} */ k) => {
+    const nm = PLATE?.names?.[k ?? 'living'];
+    return nm ? (lang().startsWith('zh') ? nm[1] : nm[0]) : (k ?? '');
+  };
+  // ---- pictures fetched and decoded before they are needed, so a change of picture never waits ----
+  /** @type {Map<string, HTMLImageElement>} */
+  const warmed = new Map();
+  const warm = (/** @type {string} */ url) => {
+    let im = warmed.get(url);
+    if (!im) {
+      im = new Image();
+      im.decoding = 'async';
+      im.src = url;
+      warmed.set(url, im);
+      im.decode?.().catch(() => {});
+    }
+    return im;
   };
   /** @type {Map<string, HTMLVideoElement>} */
   const clips = new Map();
@@ -375,6 +397,21 @@ function start(tour) {
     el.classList.toggle('is-room', !!s.hideMain);
     el.dataset.scene = scene;
     const h = s.unit != null ? home(s.unit) : null;
+    const rooms = s.unit != null ? roomsOf(s.unit) : [];
+    roomsNav.hidden = rooms.length < 2;
+    roomsNav.innerHTML = '';
+    roomsNav.setAttribute('aria-label', ui('rooms'));
+    for (const r of rooms) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'film-rm';
+      b.textContent = roomName(r.room);
+      b.setAttribute('aria-current', String(r.id === scene));
+      b.addEventListener('click', () => r.id !== scene && !busy && fly(r.id, false));
+      roomsNav.append(b);
+      warm(stillUrl(r.id));
+    }
+    if (h?.plan) warm(h.plan.replace(/^\//, ''));
     title.textContent = h ? ui('inside').replace('{t}', h.name) : t((set() && s.titleDay) || s.title);
     eyebrow.textContent = h ? `${h.where} · ${h.side}` : t(s.eyebrow);
     eyebrow.hidden = !eyebrow.textContent;
@@ -439,6 +476,7 @@ function start(tour) {
     if (busy) return;
     if (auto && !autoPick) stopAuto();
     if (sel?.id === p.id) return void choose(p); // the second tap steps inside
+    if (p.to) warm(stillUrl(p.to));
     if (sel) light(sel.id, false);
     sel = p;
     el.querySelectorAll('.is-chosen').forEach((n) => n.classList.remove('is-chosen'));
@@ -503,7 +541,7 @@ function start(tour) {
     const h = home(SCENES.get(scene)?.unit);
     if (!h?.plan) return;
     const im = /** @type {HTMLImageElement} */ (plan.querySelector('img'));
-    im.src = h.plan.replace(/^\//, ''); // next to the page, wherever it is served
+    im.src = warm(h.plan.replace(/^\//, '')).src; // next to the page, wherever it is served; fetched on the way in
     im.alt = `${ui('plan')} · ${h.name}`;
     plan.hidden = false;
   });
@@ -511,6 +549,8 @@ function start(tour) {
   const hover = (/** @type {Element} */ n, /** @type {string} */ id) => {
     n.addEventListener('pointerenter', (e) => {
       light(id, true);
+      const to = SCENES.get(scene)?.spots?.find((x) => x.id === id)?.to;
+      if (to) warm(stillUrl(to));
       // a mouse shows a home's facts on the way past; a finger taps to choose
       const p = SCENES.get(scene)?.spots?.find((x) => x.id === id);
       if (/** @type {PointerEvent} */ (e).pointerType === 'mouse' && p?.unit != null) showTip(p);
@@ -524,8 +564,10 @@ function start(tour) {
   /** a label that would run off the screen or under a panel moves to the other side of its outline; one that still
    * does not fit becomes a dot */
   function fit() {
+    // the rooms sit just above the pill, whatever its height (it wraps on a phone)
+    if (!roomsNav.hidden && !pill.hidden) roomsNav.style.bottom = `${el.clientHeight - pill.offsetTop + 10}px`;
     const all = /** @type {HTMLElement[]} */ ([...tags.querySelectorAll('.film-tag')]);
-    const panels = ['.top', '.film-cap', '.film-pick:not([hidden])', '.film-card:not([hidden])', '.film-map']
+    const panels = ['.top', '.film-cap', '.film-pick:not([hidden])', '.film-card:not([hidden])', '.film-rooms:not([hidden])']
       .map((q) => document.querySelector(q))
       .filter(Boolean);
     const off = (/** @type {HTMLElement} */ tag) => {
@@ -607,27 +649,24 @@ function start(tour) {
     if (readView(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
 
-  /** play the clip from the current view to `to`, then show `to` */
-  async function fly(/** @type {string} */ to) {
+  /**
+   * From the current view to `to`: its clip when there is one; otherwise one unbroken move, the picture drawing a little
+   * toward the pick (`push`) while the next one, already decoded, comes in over it. Nothing waits half way.
+   */
+  async function fly(/** @type {string} */ to, push = true) {
     const from = scene;
     busy = true;
     await unturn();
     closeCard();
-    el.classList.add('is-flying');
     tip.hidden = true;
-    next.src = stillUrl(to);
+    next.src = warm(stillUrl(to)).src;
     const video = hasVideo(from, to);
     const v = video ? prep(from, to) : null;
+    try {
+      await next.decode();
+    } catch {}
+    el.classList.add('is-flying');
     let played = false;
-    // no clip yet: into the pick, a slow push towards it while the next picture dissolves in
-    const poly = SCENES.get(from)?.spots?.find((p) => p.to === to);
-    const at = poly && OUTLINES[from]?.[fmt]?.[poly.id];
-    if (!v && at && !reduced.matches) {
-      const [cx, cy] = centre(at);
-      still.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
-      still.classList.add('is-push');
-      await sleep(650);
-    }
     if (v && !reduced.matches) {
       try {
         v.currentTime = 0;
@@ -641,24 +680,31 @@ function start(tour) {
         played = true;
       } catch {}
     }
-    try {
-      await next.decode();
-    } catch {}
     if (!played) {
+      const spot = SCENES.get(from)?.spots?.find((p) => p.to === to);
+      const at = spot && OUTLINES[from]?.[fmt]?.[spot.id];
+      if (push && at && !reduced.matches) {
+        const [cx, cy] = centre(at);
+        still.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
+        still.classList.add('is-push');
+      }
       next.classList.add('is-on');
-      await sleep(700);
+      await sleep(reduced.matches ? 320 : 1000);
     }
-    still.classList.remove('is-push');
-    still.style.transformOrigin = '';
     scene = to;
+    // the next picture becomes the picture, without a frame between: both hold still while they swap
+    el.classList.add('is-swap');
     still.src = next.src;
     try {
       await still.decode();
     } catch {}
+    still.classList.remove('is-push');
+    still.style.transformOrigin = '';
     next.classList.remove('is-on');
     v?.classList.remove('is-on');
     v?.pause();
-    el.classList.remove('is-flying');
+    void el.offsetWidth;
+    el.classList.remove('is-swap', 'is-flying');
     busy = false;
     render();
     history.replaceState(null, '', auto ? '#view=auto' : `#view=${scene}`);
@@ -771,10 +817,11 @@ function start(tour) {
   back.addEventListener('click', () => {
     if (busy) return;
     if (auto) stopAuto();
+    // from any room of a home, straight back to the floor
+    if (SCENES.get(scene)?.unit != null) return void fly(tour.start, false);
     const out = route(tour.clips, scene, tour.start)?.[1];
     if (out) go(out);
   });
-  $('.film-map').addEventListener('click', () => hide());
 
   addEventListener('resize', () => {
     if (!shown || busy) return;

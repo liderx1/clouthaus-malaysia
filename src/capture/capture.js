@@ -10,9 +10,10 @@ import { CONFIG } from '../map/config.js';
 import { MALL_H, V } from '../map/data.js';
 import { BASE_RIBBON, MR, TOUR_HIDE, edges, mallC, mallGroup } from '../map/mall.js';
 import { pinGroup } from '../map/pin.js';
+import { TUNNEL_TRACES } from '../map/rail.js';
 import { composer } from '../map/post.js';
 import { camera, controls, redrawShadows, renderer, scene } from '../map/stage.js';
-import { S } from '../map/state.js';
+import { MODE, S } from '../map/state.js';
 
 import { buildCutaway } from './cutaway.js';
 
@@ -58,7 +59,7 @@ composer.render = (/** @type {number | undefined} */ dt) => {
 };
 
 /** everything that is interface rather than scene: rings, glow, outline, pin */
-const CHROME = [...TOUR_HIDE, ...BASE_RIBBON, edges, pinGroup];
+const CHROME = [...TOUR_HIDE, ...BASE_RIBBON, edges, pinGroup, ...TUNNEL_TRACES];
 /** capture-only blockouts (a scene's `set`), by scene id */
 const SETS = new Map();
 let shown = /** @type {THREE.Object3D | null} */ (null);
@@ -182,6 +183,8 @@ const cap = {
     S.nightTarget = s.night ?? 1;
     document.body.classList.toggle('is-night', S.nightTarget > 0.5);
     CHROME.forEach((o) => (o.visible = false));
+    // a route drawn on the streets is the map's interface, not the city
+    MODE.meshes.forEach((m) => (m.g.visible = false));
     if (shown) shown.visible = false;
     shown = null;
     if (s.set?.length) {
@@ -311,5 +314,6 @@ const cap = {
     return out;
   },
   frames,
+  scene,
 };
 /** @type {any} */ (window).__cap = cap;

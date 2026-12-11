@@ -182,6 +182,8 @@ export const TRAIN = (() => {
 
 /* ---------- underground lines: a coloured trace on the ground, so the network still reads from above ---------- */
 // official line colours in Kuala Lumpur (Kelana Jaya red, Putrajaya yellow, Kajang green); others take the OSM colour or grey
+/** the traces (interface, not city): the film camera leaves them out */
+export const TUNNEL_TRACES = /** @type {THREE.Mesh[]} */ ([]);
 /** @type {[RegExp, number][]} */
 const LINE_COL = [
   [/kelana jaya/i, 0xd50032],
@@ -222,6 +224,7 @@ export const lineColour = (r) =>
     );
     m.renderOrder = 1;
     scene.add(m);
+    TUNNEL_TRACES.push(m);
   }
 }
 
