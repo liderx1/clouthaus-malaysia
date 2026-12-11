@@ -317,3 +317,10 @@ html body .info--fact em, html body.is-night .info--fact em { color: var(--champ
   .route-note { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; width: min(560px, 64vw) !important; max-width: calc(100vw - 32px) !important; }
   .plate-card { max-width: min(320px, 42vw) !important; max-height: calc(100vh - 24px) !important; }
 }
+
+/* CloutHaus: the header keeps the name, the sound and the language only (no ticker, opening hours or day/night) */
+#notice,
+#open,
+#daynight {
+  display: none !important;
+}

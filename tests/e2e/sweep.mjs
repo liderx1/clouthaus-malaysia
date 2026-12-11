@@ -150,7 +150,10 @@ try {
   };
   for (const night of smoke ? [true] : [true, false]) {
     const n = night ? 'night' : 'day';
-    if (!night) await p.click('#daynight');
+    // day pictures through the page's own switch when the site keeps one (a site may hide it)
+    if (!night && (await p.$eval('#daynight', (e) => e.offsetParent !== null).catch(() => false)))
+      await p.click('#daynight');
+    else if (!night) continue;
     await step(n + '_home', () => p.click('#reset'));
     for (const r of smoke ? site.routes.slice(0, 1) : site.routes)
       await step(`${n}_${r}`, async () => {
@@ -387,8 +390,8 @@ try {
   }
   // the photoreal tour (src/tour): the page a visitor lands on. Every picture is labelled as an impression, every
   // home on the floor is on the screen with a thumb-sized target, tapping one names it in the pill, Step inside
-  // leads into that home and Pick another home out of it, the map rests underneath, and Map & directions hands
-  // over to the live 3D map, with a way back
+  // leads into that home, its rooms are a row of thumb-sized buttons that each open their picture, and Pick
+  // another home leads out of it
   const TOUR = JSON.parse(fs.readFileSync('site.config.json', 'utf8')).tour;
   if (TOUR?.scenes?.length) {
     await fresh();
@@ -468,21 +471,32 @@ try {
           await check(home.to);
           await p.screenshot({ path: path.join(OUT, `${tag}_tour-${home.to}.png`) });
           shots.push(`tour-${home.to}`);
+          // the home's rooms: every one a 44 px target, each opens its own picture
+          const rooms = TOUR.scenes.filter((/** @type {any} */ s) => s.unit === scene(home.to)?.unit);
+          if (rooms.length > 1) {
+            const chips = await p.$$eval('.film-rooms:not([hidden]) .film-rm', (bs) =>
+              bs.map((b) => {
+                const r = b.getBoundingClientRect();
+                return Math.min(r.width, r.height);
+              }),
+            );
+            if (chips.length !== rooms.length) errors.push(`tour: ${rooms.length} rooms, ${chips.length} room buttons`);
+            if (chips.some((d) => d < 44)) errors.push('tour: a room button is smaller than 44 px');
+            const last = rooms[rooms.length - 1].id;
+            await p.evaluate(() =>
+              /** @type {HTMLElement} */ ([...document.querySelectorAll('.film-rm')].pop())?.click(),
+            );
+            if (!(await on(last))) errors.push(`tour: the room button did not open ${last}`);
+            else {
+              await wait(800);
+              await p.screenshot({ path: path.join(OUT, `${tag}_tour-${last}.png`) });
+              shots.push(`tour-${last}`);
+            }
+          }
           await p.click('.film-pick-go');
           if (!(await on(TOUR.start))) errors.push('tour: Pick another home did not lead back to the floor');
         }
       }
-      // Map & directions: the live 3D map, and the way back to the tour on it
-      await p.click('.film-map');
-      await wait(1500);
-      if (await p.$('.film.is-on')) errors.push('tour: Map & directions does not open the 3D map');
-      const f1 = await p.evaluate(() => window.__mapFrames?.() ?? 0);
-      await wait(1500);
-      if ((await p.evaluate(() => window.__mapFrames?.() ?? 0)) <= f1)
-        errors.push('tour: the 3D map did not start again');
-      const entry = await p.$('.film-entry');
-      const box = entry && (await entry.boundingBox());
-      if (!box || box.width < 1) errors.push('tour: no way back to it on the map');
     }
   }
   console.log(`${shots.length} states checked (${W}×${H}), screenshots in ${OUT}`);

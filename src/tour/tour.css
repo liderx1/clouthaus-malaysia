@@ -29,12 +29,6 @@ body.film-on .top {
 body.film-on #labels {
   visibility: hidden;
 }
-/* over the tour the header keeps the name, the sound and the language only */
-body.film-on #notice,
-body.film-on #open,
-body.film-on #daynight {
-  display: none !important;
-}
 body.film-on .langs {
   flex: none;
 }
